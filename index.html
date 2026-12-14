@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en" data-obc-theme="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Spiri NetWatch</title>
+<script>
+// day or dusk palette, following the system's light or dark preference
+{
+  const m = matchMedia('(prefers-color-scheme: dark)');
+  const pick = () => document.documentElement.setAttribute('data-obc-theme', m.matches ? 'dusk' : 'day');
+  pick(); m.addEventListener('change', pick);
+}
+</script>
+<link rel="stylesheet" href="vendor/openbridge/openbridge.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--container-backdrop-color);color:var(--element-active-color);font:15px/1.45 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+obc-top-bar{position:relative;z-index:2}
+main{display:grid;gap:8px;padding:8px}
+section{background:var(--container-background-color);border:1px solid var(--border-outline-color);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+header.p{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--border-divider-color)}
+header.p h2{margin:0;font-size:16px;font-weight:600;flex:none;white-space:nowrap}
+header.p .sub{flex:1 1 320px}
+.sub,.note{font-size:13px;color:var(--element-neutral-color)}
+#stageWrap{overflow-x:auto}
+#stage{position:relative;height:min(72vh,680px);min-height:480px;min-width:860px;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.flips{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--border-divider-color)}
+.flips .note{margin-left:6px}
+.flip{display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+#zoom{position:absolute;left:10px;top:10px;z-index:1;display:flex;gap:6px}
+#detail{position:absolute;left:10px;top:54px;z-index:2;width:430px;max-height:calc(100% - 66px);overflow:auto;background:var(--container-section-color);border:1px solid var(--border-outline-color);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:13px}
+#detail[hidden]{display:none}
+#detail .dh{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border-divider-color);position:sticky;top:0;background:var(--container-section-color)}
+#detail .dh strong{font:600 15px "Noto Sans Mono","DejaVu Sans Mono",monospace;flex:1}
+#detail .dh button{font:inherit;color:var(--element-neutral-color);background:none;border:0;cursor:pointer;font-size:15px}
+#detail dl{display:grid;grid-template-columns:7.5em 1fr;gap:3px 10px;margin:8px 12px}
+#detail dt{color:var(--element-neutral-color)}#detail dd{margin:0;overflow-wrap:anywhere}
+#detail .ua{font:11px "Noto Sans Mono","DejaVu Sans Mono",monospace;color:var(--element-neutral-color)}
+#detail h4{margin:10px 12px 4px;font-size:12px;font-weight:600;color:var(--element-neutral-color);text-transform:uppercase;letter-spacing:.04em}
+#detail table{font-size:12px;margin:0 12px 6px;width:calc(100% - 24px)}#detail td{padding:2px 4px;border:0}
+#detail td code{font-size:11.5px}#detail .da{display:flex;gap:8px;padding:8px 12px 12px}
+#tip{position:absolute;pointer-events:none;z-index:3;padding:6px 10px;border-radius:6px;background:var(--container-section-color);border:1px solid var(--border-outline-color);font-size:13px;display:none;white-space:nowrap;z-index:1}
+.legend{display:flex;gap:18px;padding:8px 14px;font-size:13px;color:var(--element-neutral-color);border-top:1px solid var(--border-divider-color);flex-wrap:wrap;align-items:center}
+.legend svg{vertical-align:middle;margin-right:6px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--border-divider-color)}
+.stats>div{padding:8px 12px;border-left:1px solid var(--border-divider-color)}
+.stats>div:first-child{border-left:0}
+.scroll{overflow-x:auto;max-height:320px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--element-neutral-color);padding:8px 14px;border-bottom:1px solid var(--border-divider-color);position:sticky;top:0;background:var(--container-background-color)}
+td{padding:6px 14px;border-bottom:1px solid var(--border-divider-color);white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.new td{animation:flash 1.2s ease-out}
+@keyframes flash{from{background:var(--normal-hover-background-color)}to{background:transparent}}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+#simulation summary{cursor:pointer;font-size:14px;color:var(--element-active-color)}
+#simulation[open]{flex-basis:100%}
+#loadForm{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:8px 0 2px;font-size:14px}
+#loadForm input,#loadForm button{font:inherit;color:inherit;background:var(--container-section-color);border:1px solid var(--border-outline-color);border-radius:6px;padding:5px 8px}
+#loadForm input{width:5em;margin-left:6px}
+#loadForm button{cursor:pointer;font-weight:600}
+#loadForm button:hover{background:var(--normal-hover-background-color)}
+#who{font:inherit;font-size:14px;color:var(--element-active-color);background:var(--container-section-color);border:1px solid var(--border-outline-color);border-radius:6px;padding:5px 10px;width:200px}
+#who:focus{outline:2px solid var(--instrument-enhanced-primary-color);outline-offset:1px}
+button.who{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+button.who:hover{color:var(--instrument-enhanced-primary-color)}
+td code{font-size:13px;color:var(--element-neutral-color)}
+#blockPage{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+#blockPage[hidden]{display:none}
+.bp-frame{width:min(900px,92vw);height:min(640px,86vh);background:#fff;color:#1b1b1b;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5);font-family:"Noto Sans",sans-serif}
+.bp-bar{display:flex;gap:12px;align-items:center;padding:8px 12px;background:#e9ecef;border-bottom:1px solid #ccd}
+.bp-bar code{flex:1;background:#fff;border:1px solid #ccd;border-radius:14px;padding:4px 12px;font-size:13px;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-bar .bp-note{font-size:12px;color:#556}.bp-bar .lnk{color:#1a5fb4}
+.bp-page{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 48px;background:#fff5f5}
+.bp-icon{font-size:72px;line-height:1}
+.bp-page h1{font-size:54px;margin:12px 0 8px;color:#a51d2d;letter-spacing:-.5px}
+.bp-page p{font-size:18px;margin:6px 0;max-width:640px}.bp-page .bp-small{font-size:14px;color:#555}
+.bp-page code{font-size:13px;background:#f0e0e0;padding:1px 6px;border-radius:4px}
+.bp-btn{margin-top:18px;font:600 16px "Noto Sans",sans-serif;color:#fff;background:#1a5fb4;border:0;border-radius:8px;padding:10px 22px;cursor:pointer}
+#bpForm{display:flex;flex-direction:column;align-items:center;width:min(460px,80%)}#bpForm[hidden]{display:none}
+#bpReason{width:100%;margin-top:16px;font:15px "Noto Sans",sans-serif;padding:8px;border:1px solid #bbb;border-radius:6px}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.pk td{background:color-mix(in srgb,var(--instrument-enhanced-primary-color) 12%,transparent)}
+/* the filter bar stays one line and scrolls sideways, so adding a filter never moves the page */
+#filterRow{flex-wrap:nowrap;overflow-x:auto}
+#filterRow>*{flex:none}
+#fl{flex-wrap:nowrap}
+#fl .note{white-space:nowrap}
+#clearF{visibility:hidden}
+.tabs{display:flex;gap:2px;padding:6px 14px 0;border-bottom:1px solid var(--border-divider-color)}
+.tabs button{font:inherit;font-size:14px;color:var(--element-neutral-color);background:none;border:0;border-bottom:2px solid transparent;padding:6px 12px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--element-active-color);border-bottom-color:var(--instrument-enhanced-primary-color)}
+#rulesPane{padding:8px 14px;border-bottom:1px solid var(--border-divider-color);max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+#rulesPane[hidden],#alertsPane[hidden]{display:none}
+#alertsPane{padding:8px 14px;border-bottom:1px solid var(--border-divider-color);max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.badge:not(:empty){background:var(--alert-caution-color);color:#000;border-radius:9px;padding:0 7px;font-size:12px;font-weight:700}
+.rrow .who{font-weight:600;min-width:12em}
+.rrow code{font-size:12px;color:var(--element-neutral-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.rrow .lnk{font:inherit;font-size:13px;color:var(--instrument-enhanced-primary-color);background:none;border:0;cursor:pointer;padding:2px 6px}
+.rrow input.nm{width:12em;font:inherit;font-size:13px;color:var(--element-active-color);background:var(--container-section-color);border:1px solid var(--border-outline-color);border-radius:6px;padding:4px 8px}
+.rrow{display:flex;gap:10px;align-items:center}
+.rrow input.rx{flex:1;font:13px "Noto Sans Mono","DejaVu Sans Mono",monospace;color:var(--element-active-color);background:var(--container-section-color);border:1px solid var(--border-outline-color);border-radius:6px;padding:4px 8px}
+.rrow input.rx.bad{border-color:var(--alert-alarm-color)}
+.rrow select{font:inherit;font-size:13px;color:var(--element-active-color);background:var(--container-section-color);border:1px solid var(--border-outline-color);border-radius:6px;padding:3px 6px}
+.rrow .x{font:inherit;color:var(--element-neutral-color);background:none;border:0;cursor:pointer;padding:2px 6px}
+.rrow .x:hover{color:var(--element-active-color)}
+.rrow .cnt{min-width:9em;font-size:13px;color:var(--element-neutral-color)}
+.rrow .sw{width:10px;height:10px;border-radius:50%;flex:none}
+tr.wm td{background:color-mix(in srgb,var(--alert-caution-color) 14%,transparent)}
+tr.wn td{background:color-mix(in srgb,var(--alert-success-color) 14%,transparent)}
+tr.wn td:first-child{box-shadow:inset 3px 0 var(--alert-success-color)}
+tr.wm td:first-child{box-shadow:inset 3px 0 var(--alert-caution-color)}
+/* the tree on the right: like code with line numbers; the gutter is where strands arrive */
+#tree{user-select:none;position:absolute;top:0;bottom:0;right:0;overflow-y:auto;overflow-x:hidden;padding:8px 0 48px;font:12px/20px "Noto Sans Mono","DejaVu Sans Mono",monospace;background:var(--container-background-color);border-left:1px solid var(--border-divider-color);overscroll-behavior:contain}
+#tree .r{display:grid;grid-template-columns:52px minmax(0,1fr) 84px 150px;height:20px;align-items:center;cursor:pointer;white-space:nowrap}
+#tree .r:hover{background:var(--normal-hover-background-color)}
+#tree .r.sel{background:color-mix(in srgb,var(--instrument-enhanced-primary-color) 24%,transparent)}
+#tree .r.dim{opacity:.35}
+#tree .g{text-align:right;padding-right:8px;color:var(--element-neutral-color);border-right:1px solid var(--border-divider-color);font-variant-numeric:tabular-nums;height:100%}
+#tree .nm{overflow:hidden;text-overflow:ellipsis}
+#tree .tw{display:inline-block;width:16px;text-align:center;color:var(--element-neutral-color)}
+#tree .tw:hover{color:var(--element-active-color)}
+#tree .sb{color:var(--element-neutral-color);margin-left:8px;font-family:"Noto Sans",sans-serif}
+#tree .host .lb{font-weight:700}
+#tree .container .lb{font:600 11px "Noto Sans",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--element-neutral-color)}
+#tree .quiet .lb{color:var(--element-neutral-color)}
+#tree .query .lb{color:var(--instrument-enhanced-primary-color)}
+#menu{position:fixed;z-index:10;display:none;min-width:240px;max-width:420px;padding:4px 0;background:var(--container-section-color);border:1px solid var(--border-outline-color);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.4);font-size:14px}
+#menu button{display:flex;gap:10px;width:100%;padding:6px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#menu button:hover,#menu button:focus{background:var(--normal-hover-background-color);outline:none}
+#menu button .k{font-family:"Noto Sans Mono",monospace}
+#menu button .c{margin-left:auto;color:var(--element-neutral-color);font-size:12px}
+#menu .h{padding:6px 14px 2px;font-size:12px;color:var(--element-neutral-color)}
+#menu hr{border:0;border-top:1px solid var(--border-divider-color);margin:4px 0}
+#tree .bar{display:flex;height:8px;margin:0 10px 0 4px}
+#tree .bar i{display:block;height:100%}
+#tree .bar .u{background:var(--tu)}
+#tree .bar .a{background:var(--ta);opacity:.6}
+#tree .bar .d{background:repeating-linear-gradient(90deg,var(--ta) 0 2px,transparent 2px 4px);opacity:.8}
+#tree .wh{overflow:hidden;text-overflow:ellipsis;color:var(--element-neutral-color);font:11px "Noto Sans",sans-serif;padding-right:10px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats>div:nth-child(3){border-left:0}}
+@media(prefers-reduced-motion:reduce){tr.new td{animation:none}}
+</style>
+</head>
+<body>
+<obc-top-bar id="topbar"></obc-top-bar>
+<main>
+  <section aria-labelledby="h-map">
+    <header class="p">
+      <h2 id="h-map">Who is using what, and from where</h2>
+      <span class="sub" id="sub">Drag the globe to turn it, scroll or double-click to zoom. Click a person, a network, a place, a row of the tree or a name in the log to filter by it, Ctrl-click to add one more, Shift-click for a run of rows or names; click it again, or its ✕, to take it off. ▸ or a double-click opens a host or path into what was asked under it.</span>
+    </header>
+    <div class="flips" id="flips">
+      <span class="flip"><span class="note">Simultaneous users</span><div class="chips" data-flip="n"><obc-filter-chip label="10" data-v="10"></obc-filter-chip><obc-filter-chip label="50" data-v="50" checked></obc-filter-chip><obc-filter-chip label="150" data-v="150"></obc-filter-chip><obc-filter-chip label="1,500" data-v="1500"></obc-filter-chip></div></span>
+      <details id="simulation">
+        <summary>Custom load<span id="loadSummary"></span></summary>
+        <form id="loadForm">
+          <label>Users<input name="users" type="number" required min="1" max="5000" value="50"></label>
+          <label>App request rate<input name="rate" type="number" required min="0.1" max="3" step="0.1" value="1"> ×</label>
+          <label>Average session<input name="hours" type="number" required min="0.5" max="24" step="0.5" value="2"> h</label>
+          <button type="submit">Apply</button>
+          <button type="button" id="loadDefault">Restore defaults</button>
+        </form>
+      </details>
+      <span class="flip"><span class="note">Two-places highlight</span><div class="chips" data-flip="two"><obc-filter-chip label="On" data-v="on"></obc-filter-chip><obc-filter-chip label="Off" data-v="off" checked></obc-filter-chip></div></span>
+      <span class="flip"><span class="note">Far side of the globe</span><div class="chips" data-flip="back"><obc-filter-chip label="Dimmed" data-v="dim" checked></obc-filter-chip><obc-filter-chip label="Hidden" data-v="hide"></obc-filter-chip></div></span>
+      <span class="flip"><span class="note">Big downloads</span><div class="chips" data-flip="big"><obc-filter-chip label="Off" data-v="off"></obc-filter-chip><obc-filter-chip label="Now and then" data-v="on" checked></obc-filter-chip></div></span>
+      <span class="flip"><span class="note">Not signed in, grouped by</span><div class="chips" data-flip="group"><obc-filter-chip label="Network owner" data-v="owner" checked></obc-filter-chip><obc-filter-chip label="IP block" data-v="block"></obc-filter-chip><obc-filter-chip label="City" data-v="city"></obc-filter-chip></div></span>
+      <span class="flip"><span class="note">Vulnerability scanner</span><div class="chips" data-flip="scan"><obc-filter-chip label="Off" data-v="off" checked></obc-filter-chip><obc-filter-chip label="Scanning" data-v="on"></obc-filter-chip></div></span>
+      <span class="flip"><obc-button id="signIn" variant="normal">Sign someone in</obc-button><span class="note" id="signNote">one person, now</span></span>
+      <span class="flip"><obc-button id="crawl" variant="normal">Send a crawler</obc-button><span class="note" id="crawlNote">reads robots.txt on a few hosts</span></span>
+    </div>
+    <div class="tabs" role="tablist"><button role="tab" data-tab="filters" aria-selected="true">Filters</button><button role="tab" data-tab="alerts" aria-selected="false">Alerts <span id="alertCount" class="badge"></span></button><button role="tab" data-tab="rules" aria-selected="false">Rules <span id="rulesCount" class="note"></span></button></div>
+    <div id="alertsPane" role="tabpanel" hidden><div id="reqList"></div><div class="rrow"><span class="note" id="alertNote"></span><obc-button id="dismissAll" variant="flat">Dismiss all</obc-button></div><div id="alertList"></div></div>
+    <div id="rulesPane" role="tabpanel" hidden>
+      <div class="note">Standing rules, kept in this browser. Each one is a regular expression matched against every request as the gateway sees it, <code>host/path?query</code>, before anything is masked. Alert paints whoever asks yellow and lists them in the Alerts tab; Highlight paints them yellow; Notice paints them green, ringed and named like a highlight, for things worth seeing that are not trouble, like a fresh sign-in; Hide leaves them out of everything. A rule can match anyone's requests, only signed-in people's, or only those not signed in. Each rule says how long a match is held: until someone dismisses it, a set time after the last matching request, or while the session lasts. Alerts and held highlights stay on the board after the session ends.</div>
+      <div id="watchList"></div>
+      <div class="rrow"><obc-button id="resetAll" variant="flat">Reset to defaults</obc-button><span class="note">forgets every rule, block, query listing, alert and dismissal kept in this browser</span></div>
+      <div class="rrow"><obc-button id="addWatch" variant="flat">Add a rule</obc-button><span class="note">or right-click any row of the tree</span></div>
+      <div class="note" id="bHead">Blocked: an emergency action. The gateway answers anything under these with an "Access blocked" page, and the person can ask for access from it. Right-click a host or path to block it.</div>
+      <div id="blockList"></div>
+      <div class="note" id="qHead">Query parameters listed in the tree</div>
+      <div id="qList"></div>
+    </div>
+    <div class="flips" id="filterRow" role="tabpanel">
+      <div class="chips" id="chips">
+        <obc-filter-chip label="All" data-f="all" checked></obc-filter-chip>
+        <obc-filter-chip label="Signed in" data-f="user"></obc-filter-chip>
+        <obc-filter-chip label="Not signed in" data-f="anon"></obc-filter-chip>
+        <obc-filter-chip label="Turned away" data-f="deny"></obc-filter-chip>
+      </div>
+      <div class="chips" id="fl"></div>
+      <input id="who" list="whoList" placeholder="Add a person…" autocomplete="off" aria-label="Add a person to the filters"><datalist id="whoList"></datalist>
+      <obc-button id="clearF" variant="flat">Clear</obc-button>
+      <span class="note">Matches</span>
+      <div class="chips" data-flip="mode"><obc-filter-chip label="Highlighted" data-v="hl" checked></obc-filter-chip><obc-filter-chip label="Only these" data-v="only"></obc-filter-chip></div>
+    </div>
+    <div id="stageWrap"><div id="stage"><div id="detail" hidden role="dialog" aria-label="Session details"><div class="dh"><strong id="dName"></strong><button id="dClose" aria-label="Close">✕</button></div><div id="dBody"></div>
+      <div class="da"><obc-button id="dFilter" variant="normal">Filter to this session</obc-button></div></div><div id="zoom"><obc-button id="zin" variant="normal" aria-label="Zoom in">+</obc-button><obc-button id="zout" variant="normal" aria-label="Zoom out">−</obc-button><obc-button id="zreset" variant="flat">Whole globe</obc-button></div><canvas id="cv" tabindex="0" role="img" aria-label="Globe of session sources on the left; on the right a tree of the site's hostnames and the paths asked of them. Bundled lines run from where sessions are to the apps they use, one bundle per signed-in person; requests from anyone not signed in are grouped by the network they come from."></canvas><div id="tree" role="tree" aria-label="Hosts and the paths asked of them"></div><div id="tip"></div></div></div>
+    <div id="menu" role="menu"></div>
+    <div id="blockPage" hidden role="dialog" aria-modal="true" aria-label="What a blocked person sees">
+      <div class="bp-frame">
+        <div class="bp-bar"><span class="bp-note">Preview: what the person sees in their browser</span><code id="bpUrl"></code><button class="lnk" id="bpClose">Close preview</button></div>
+        <div class="bp-page">
+          <div class="bp-icon" aria-hidden="true">⛔</div>
+          <h1>Access blocked</h1>
+          <p id="bpWhat"></p>
+          <p class="bp-small">Your security team has blocked this for now. Nothing is wrong with your account, and your other apps still work.</p>
+          <p class="bp-small">Reference <code id="bpRef"></code></p>
+          <div id="bpAsk"><button id="bpReq" class="bp-btn">Request access</button></div>
+          <div id="bpForm" hidden><textarea id="bpReason" rows="3" placeholder="Why do you need it? (optional)"></textarea><button id="bpSend" class="bp-btn">Send the request</button></div>
+          <p id="bpSent" class="bp-small" hidden>Sent. The security team will see it and answer you here.</p>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><svg width="30" height="6" aria-hidden="true"><line id="lgU" x1="2" y1="3" x2="28" y2="3" stroke-width="2.2" stroke-linecap="round"/></svg>one person's sessions, bundled</span>
+      <span><svg width="30" height="6" aria-hidden="true"><line id="lgT" x1="2" y1="3" x2="28" y2="3" stroke-width="3" stroke-linecap="round"/></svg>one person in two places far apart, at once</span>
+      <span><svg width="30" height="6" aria-hidden="true"><line id="lgP" x1="2" y1="3" x2="28" y2="3" stroke-width="2.2" stroke-linecap="round"/></svg>not signed in: the sign-in page, grouped by network</span>
+      <span><svg width="30" height="6" aria-hidden="true"><line id="lgD" x1="2" y1="3" x2="28" y2="3" stroke-width="2.4" stroke-dasharray=".1 4" stroke-linecap="round"/></svg>turned away at the door</span>
+      <span class="note">Middle: one dot per signed-in person, and a hollow one per network for requests from anyone not signed in. Further right is more requests a minute; a streak shows where the dot was over the last few minutes. A bigger dot is downloading faster right now, and the strand carrying the download thickens with it. Someone who has asked for nothing for a minute fades off the board; they are still signed in.</span>
+    </div>
+    <div class="stats">
+      <div><obc-readout id="rSess" label="Signed-in sessions" value="0"></obc-readout></div>
+      <div><obc-readout id="rPeople" label="People signed in" value="0"></obc-readout></div>
+      <div><obc-readout id="rAnon" label="Not signed in / min" value="0"></obc-readout></div>
+      <div><obc-readout id="rTwo" label="Requests a minute" value="0"></obc-readout></div>
+      <div><obc-readout id="rDown" label="Downloading, MB/s" value="0"></obc-readout></div>
+      <div><obc-readout id="rDeny" label="Turned away / min" value="0"></obc-readout></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-log">
+    <header class="p"><h2 id="h-log">Connection log</h2><span class="note" id="logNote"></span></header>
+    <div class="scroll"><table>
+      <thead><tr><th>Time</th><th>Source</th><th>Address</th><th>Who</th><th>Host</th><th>Request</th><th>Size</th><th>Container › app</th><th>Decision</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<script src="vendor/d3/d3.min.js"></script>
+<script src="vendor/openbridge/openbridge-webcomponents.classic.js"></script>
+<script src="land-dots.js"></script>
+<script>
+// Everything the page keeps between visits is in localStorage under netwatch.*. It is stamped with the version of its
+// shape: state saved by an older, incompatible page is dropped rather than half-read, and #reset in the URL (or
+// "Reset to defaults" in the Rules tab) drops it on purpose, for a clean demo.
+const STORE_VERSION = '4';
+function resetStore() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('netwatch.')) localStorage.removeItem(k); localStorage.setItem('netwatch.version', STORE_VERSION); } catch (e) {} }
+try { if (localStorage.getItem('netwatch.version') !== STORE_VERSION || /[#&]reset\b/.test(location.hash)) resetStore(); } catch (e) {}
+{
+// ---------- simulated site using cloud_deploy preview hostnames ----------
+// The gateway is not drawn: it is how sessions arrive, not a place they go. Accounts is shown as an app of its own.
+const DOMAIN = 'preview.spiri.ca';
+const serviceHost = svc => `${svc.host}.${DOMAIN}`;
+const SITE = { id: 'hekate', label: 'hekate', s: 'Proxmox node', children: [
+  { id: 'accounts', label: 'accounts', host: 'auth', w: 4, anon: 6 },
+  { id: 'files', label: 'files', children: [
+    { id: 'nextcloud', label: 'nextcloud', host: 'cloud', w: 9, anon: 3 },
+    { id: 'clamav', label: 'clamav', w: 0 }, { id: 'postgres', label: 'postgres', w: 0 } ] },
+  { id: 'office', label: 'office', children: [ { id: 'collabora', label: 'collabora', host: 'office', w: 3, anon: 0 } ] },
+  { id: 'media', label: 'media', children: [
+    { id: 'jellyfin', label: 'jellyfin', host: 'video', w: 4, anon: 0.5 },
+    { id: 'audiobookshelf', label: 'audiobookshelf', host: 'library', w: 2, anon: 0 } ] },
+  { id: 'git', label: 'git', children: [
+    { id: 'forgejo', label: 'forgejo', host: 'git', w: 4, anon: 1.5 }, { id: 'runner', label: 'ci runner', w: 0 } ] },
+  { id: 'chat', label: 'chat', children: [
+    { id: 'synapse', label: 'synapse', host: 'matrix', w: 4, anon: 0.5 },
+    { id: 'element', label: 'element web', host: 'chat', w: 2, anon: 0.5 } ] },
+  { id: 'monitoring', label: 'monitoring', children: [
+    { id: 'grafana', label: 'grafana', host: 'monitoring', w: 1, anon: 0.3 }, { id: 'prometheus', label: 'prometheus', w: 0 } ] },
+] };
+const SOURCES = [
+  { city: 'Halifax', cc: 'CA', lon: -63.6, lat: 44.6, w: 10, net: '198.51.100.' },
+  { city: 'Ottawa', cc: 'CA', lon: -75.7, lat: 45.4, w: 7, net: '198.51.100.' },
+  { city: 'Toronto', cc: 'CA', lon: -79.4, lat: 43.7, w: 6, net: '192.0.2.' },
+  { city: 'Montréal', cc: 'CA', lon: -73.6, lat: 45.5, w: 5, net: '192.0.2.' },
+  { city: 'Vancouver', cc: 'CA', lon: -123.1, lat: 49.3, w: 2, net: '192.0.2.' },
+  { city: 'Boston', cc: 'US', lon: -71.1, lat: 42.4, w: 2, net: '203.0.113.' },
+  { city: 'Denver', cc: 'US', lon: -105.0, lat: 39.7, w: 1, net: '203.0.113.' },
+  { city: 'Oslo', cc: 'NO', lon: 10.7, lat: 59.9, w: 1.5, net: '203.0.113.' },
+  { city: 'London', cc: 'GB', lon: -0.1, lat: 51.5, w: 1.5, net: '198.51.100.' },
+  { city: 'Berlin', cc: 'DE', lon: 13.4, lat: 52.5, w: 1, net: '192.0.2.' },
+  { city: 'São Paulo', cc: 'BR', lon: -46.6, lat: -23.5, w: 1, net: '203.0.113.', hostile: 0.8 },
+  { city: 'Singapore', cc: 'SG', lon: 103.8, lat: 1.35, w: 1, net: '192.0.2.', hostile: 0.7 },
+  { city: 'Mumbai', cc: 'IN', lon: 72.9, lat: 19.1, w: 1, net: '198.51.100.', hostile: 0.9 },
+  { city: 'Seoul', cc: 'KR', lon: 127.0, lat: 37.6, w: 1, net: '203.0.113.', hostile: 0.7 },
+  { city: 'Sydney', cc: 'AU', lon: 151.2, lat: -33.9, w: 1, net: '192.0.2.' },
+  { city: 'Johannesburg', cc: 'ZA', lon: 28.0, lat: -26.2, w: 1, net: '198.51.100.', hostile: 0.9 },
+];
+const FIRST = ['gina', 'alice', 'dave', 'erin', 'farid', 'kai', 'mo', 'nadia', 'omar', 'priya', 'quinn', 'rosa', 'sam', 'tariq', 'uma', 'vik', 'wren', 'yusuf', 'zoe', 'ben', 'chloe', 'dmitri', 'ella', 'finn', 'grace', 'hugo', 'ines', 'jonah', 'kim', 'leo'];
+let groupBy = 'owner';
+const RECENT_MS = 300000, SCAN_BURST = 40000, SCAN_PAUSE = 25000, REQ_TTL = 20000;   // what counts as lately; the scanner's rhythm; how long a request without a session stays drawn
+let userCount = 50, appRate = 1, sessionHours = 2;
+let twoRule = false, backMode = 'dim', scanOn = false, bigOn = true;
+// What ordinary requests look like, per app, for the log.
+const PATHS = { accounts: ['/', '/devices', '/login'], nextcloud: ['/remote.php/dav/files/', '/ocs/v2.php/apps/notifications/api/v2/notifications', '/apps/files/', '/s/k3RfQ9aZ'],
+  collabora: ['/cool/ws', () => `/browser/dist/cool.html?WOPISrc=https://${serviceHost(byId.nextcloud)}/index.php/apps/richdocuments/wopi/files/${40000 + Math.floor(Math.random() * 400)}&access_token=${randTok(40)}&lang=en`], jellyfin: ['/Videos/stream', '/Items/Latest'], audiobookshelf: ['/api/items', '/api/me/progress'],
+  forgejo: ['/', () => `/api/v1/repos/search?q=${rnd(['survey', 'firmware', 'gcs', 'netwatch', 'deploy'])}&limit=20`, '/user/login'], synapse: ['/_matrix/client/v3/sync', '/_matrix/client/v3/login'], element: ['/', '/config.json'], grafana: ['/d/site', '/login'] };
+// A scanner on a rented server: one address, guessing hostnames and asking every one of them for the usual suspects.
+const SCANNER = { city: 'Amsterdam', cc: 'NL', lon: 4.9, lat: 52.4, w: 0, hostile: 1 };
+// Who owns the network an address is in. The owners are made up; their AS numbers come from the ranges kept for
+// documentation (RFC 5398) and their blocks from 198.18.0.0/15, kept for benchmarking (RFC 2544).
+const HOME_ISP = { Halifax: 'Maritime Cable', Ottawa: 'Capital Fibre', Toronto: 'Lakeshore Broadband', 'Montréal': 'Fleuve Télécom', Vancouver: 'Pacific Cable',
+  Boston: 'Bay State Broadband', Denver: 'Front Range Cable', Oslo: 'Nordlys Fiber', London: 'Thames Broadband', Berlin: 'Spree Netz', 'São Paulo': 'Paulista Fibra',
+  Singapore: 'Lion City Fibre', Mumbai: 'Konkan Broadband', Seoul: 'Hangang Fiber', Sydney: 'Harbour Broadband', Johannesburg: 'Gold Reef Fibre' };
+const MOBILE = { CA: 'Northern Mobile', US: 'Coastline Wireless', NO: 'Fjord Mobil', GB: 'Albion Mobile', DE: 'Rhein Mobilfunk', BR: 'Paulista Móvel',
+  SG: 'Strait Mobile', IN: 'Deccan Mobile', KR: 'Han River Telecom', AU: 'Southern Cross Mobile', ZA: 'Highveld Mobile' };
+const NETWORKS = [];
+{ const asns = [...Array(16).keys()].map(i => 64496 + i).concat([...Array(16).keys()].map(i => 65536 + i)); let nb = 0;
+  const add = (name, kind, cities, blocks, w) => { const n = { asn: asns[NETWORKS.length], name, kind, cities, w, blocks: [] };
+    for (let i = 0; i < blocks; i++, nb++) n.blocks.push(`198.${18 + (nb >> 8)}.${nb & 255}`); NETWORKS.push(n); return n; };
+  add('Spiri office', 'office', ['Halifax'], 1, 0.5);
+  for (const src of SOURCES) add(HOME_ISP[src.city], 'home', [src.city], 2, 0.6);
+  for (const [cc, name] of Object.entries(MOBILE)) add(name, 'mobile', SOURCES.filter(s => s.cc === cc).map(s => s.city), 3, 0.4);
+  SCANNER.network = add('Rackfield Hosting', 'hosting', ['Amsterdam'], 1, 0); }
+SCANNER.ip = SCANNER.network.blocks[0] + '.66';
+const netFor = src => pickW(NETWORKS.filter(n => n.cities.includes(src.city)));
+const KIND_WORD = { office: 'office', home: 'home internet', mobile: 'mobile', hosting: 'hosting' };
+SOURCES.push(SCANNER);
+const SCAN_TOKEN = 'eyJhbGciOiJub25lIn0.' + Array.from({ length: 30 }, (_, i) => 'Zq8xW3kP0vLm9TnR2bYc7HdF5sJg4A'[(i * 7) % 30]).join('');   // the same stolen-looking token, tried everywhere
+const SCAN_HOSTS = ['www', 'mail', 'admin', 'dev', 'staging', 'api', 'vpn', 'jenkins', 'grafana', 'old', 'test', 'portal', 'remote', 'cloud', 'files', 'git', 'status', 'chat', 'matrix', 'accounts'];
+const SCAN_PATHS = ['/.env', '/.git/config', '/wp-login.php', '/xmlrpc.php', '/phpmyadmin/', '/admin', '/server-status', '/actuator/health', '/.aws/credentials',
+  '/vendor/phpunit/phpunit/src/Util/PHP/eval-stdin.php', '/cgi-bin/luci', '/remote/login', '/owa/', '/.DS_Store', '/config.json', '/api/v1/users', '/backup.zip',
+  '/status.php', '/remote.php/dav', '/ocs/v1.php/cloud/capabilities', '/login', '/user/login', '/_matrix/client/versions'];
+// a guessed name with no app behind it lands here, on the node's edge: nothing answers for it
+const UNKNOWN = { id: 'unknown', label: 'no such host', host: 'old', c: null };   // the flips
+
+// ---------- helpers ----------
+const SVCS = [];
+SITE.children.forEach(c => c.children ? c.children.forEach(s => { s.c = c; SVCS.push(s); }) : (c.c = null, SVCS.push(c)));
+const PUBLIC = SVCS.filter(s => s.host), USED = PUBLIC.filter(s => s.id !== 'accounts');   // accounts is where you sign in, not an app you use
+const byId = Object.fromEntries(SVCS.map(s => [s.id, s])); byId.unknown = UNKNOWN;
+const where = s => s.c ? s.c.label + ' › ' + s.label : s.label;
+const pickW = (a, k = 'w') => { let r = Math.random() * a.reduce((n, x) => n + x[k], 0); for (const x of a) if ((r -= x[k]) < 0) return x; return a[0]; };
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rad = Math.PI / 180;
+let C;
+function readColors() {
+  const s = getComputedStyle(document.documentElement), g = (n, d) => s.getPropertyValue(n).trim() || d;
+  C = { user: g('--instrument-enhanced-primary-color', '#4cb7ff'), anon: g('--element-neutral-color', '#9ab'), deny: g('--alert-alarm-color', '#e33'), two: g('--alert-warning-color', '#f80'), mark: g('--alert-caution-color', '#f5c518'), note: (() => { const c = d3.hsl(g('--alert-success-color', '#4b9678')), bg = d3.hsl(g('--container-background-color', '#012')); if (bg.l < 0.5) { c.l = Math.max(c.l, 0.62); c.s = Math.max(c.s, 0.55); } return c.formatHex(); })(),
+    land: g('--element-neutral-color', '#89a'), line: g('--border-divider-color', '#345'), ink: g('--element-active-color', '#fff'), mute: g('--element-neutral-color', '#aaa'),
+    box: g('--container-section-color', '#123'), edge: g('--border-outline-color', '#456'), bg: g('--container-background-color', '#012') };
+  const tr = document.getElementById('tree'); if (tr) { tr.style.setProperty('--tu', C.user); tr.style.setProperty('--ta', C.anon); }
+  lgU.setAttribute('stroke', C.user); lgT.setAttribute('stroke', C.two); lgP.setAttribute('stroke', C.anon); lgD.setAttribute('stroke', C.anon);
+}
+readColors();
+new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-obc-theme'] });
+
+// ---------- simulated sessions ----------
+// A session is a signed-in person on one device. A person has a home place and a few devices; now and then one of them
+// is somewhere else. Without a session there is no user, only requests: see knock() below.
+const people = [];
+const personByName = new Map();
+function makePeople(count) {
+people.length = 0; personByName.clear();
+for (let i = 0; i < count; i++) {
+  const home = pickW(SOURCES.filter(s => !s.hostile)), likes = [...new Set(Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => pickW(USED)))];
+  if (likes.includes(byId.collabora) && !likes.includes(byId.nextcloud)) likes.push(byId.nextcloud);
+  const batch = Math.floor(i / FIRST.length);
+  const suffix = batch < 26 ? String.fromCharCode(97 + batch) : String(batch);
+  people.push({ name: FIRST[i % FIRST.length] + (batch ? '.' + suffix : ''), home, likes,
+    away: Math.random() < 0.06 ? nearest(home) : null });
+  personByName.set(people[people.length - 1].name, people[people.length - 1]);
+}
+function nearest(src) { return SOURCES.filter(s => s !== src && !s.hostile).sort((a, b) => km(a, src) - km(b, src))[0]; }
+// three people whose account is live in two places too far apart for one person
+[['dave', 'Seoul'], ['rosa', 'São Paulo'], ['farid', 'Johannesburg']].forEach(([n, c]) => { const p = personByName.get(n); if (!p) return; p.away = SOURCES.find(s => s.city === c); p.far = true; });
+}
+function km(a, b) { const r = Math.PI / 180, d = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(d)); }
+const FAR_KM = 1500;          // two places further apart than this, at once, is not one person travelling
+const sessions = [];
+// What a signed-in device does. Rates are requests a minute.
+//  - a sync client polls nextcloud all day, and now and then sends a batch of changes
+//  - a phone keeps chat syncing in the background and gets opened for a few minutes at a time
+//  - a browser on a laptop sits idle, then is busy in one app for a while
+//  - a tablet is mostly for watching and listening
+// Accounts only sees a person when they sign in, and on the rare visit to manage their devices.
+const DEVICE_W = [{ d: 'laptop', w: 0.33 }, { d: 'phone', w: 0.35 }, { d: 'sync client', w: 0.2 }, { d: 'tablet', w: 0.12 }];
+const EPISODE = { laptop: { every: 30, last: [2, 15], rate: 20 }, phone: { every: 25, last: [1, 5], rate: 10 }, tablet: { every: 40, last: [5, 30], rate: 6 }, 'sync client': { every: 60, last: [0.5, 2], rate: 30 } };
+// Files people keep in Nextcloud: a few of their own, and the shared project folders, which Nextcloud shows under each
+// person's own path. A sync client lists, uploads and downloads them; a browser opens them, along with its own pages.
+const OWN_FILES = ['Documents/report-q3.odt', 'Documents/budget-2027.ods', 'Documents/notes.md', 'Documents/contract-draft.docx', 'Photos/IMG_2041.jpg',
+  'Photos/IMG_2042.jpg', 'Photos/IMG_2107.heic', 'Desktop/todo.txt', 'Flight-logs/2026-12-02.csv', 'Flight-logs/2026-12-09.csv'];
+const TEAM_FILES = ['Projects/Halifax-survey/site-plan.pdf', 'Projects/Halifax-survey/flight-plan.kml', 'Projects/Halifax-survey/orthomosaic.tif',
+  'Projects/Bridge-inspection/findings.docx', 'Projects/Bridge-inspection/photos.zip', 'Handbook/onboarding.pdf', 'Handbook/security-policy.pdf', 'Templates/report-template.odt'];
+const pickSome = (list, k) => [...list].sort(() => Math.random() - 0.5).slice(0, k);
+const filesOf = p => p.files || (p.files = [...pickSome(OWN_FILES, 3 + Math.floor(Math.random() * 3)), ...pickSome(TEAM_FILES, 2 + Math.floor(Math.random() * 3))]);
+const randTok = n => Array.from({ length: n }, () => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[Math.floor(Math.random() * 62)]).join('');
+const fileId = f => 40000 + Math.floor(hash(f) * 900);          // Nextcloud's own number for a file; only its database knows the path
+const dirOf = f => '/' + f.slice(0, f.lastIndexOf('/')), baseOf = f => f.slice(f.lastIndexOf('/') + 1);
+function nextcloudPath(s) {
+  const f = rnd(filesOf(s.person)), dav = `/remote.php/dav/files/${s.who}/`, r = Math.random();
+  if (s.device === 'sync client') return r < 0.45 ? `PUT ${dav}${f}` : r < 0.75 ? `GET ${dav}${f}` : `PROPFIND ${dav}${f.slice(0, f.lastIndexOf('/') + 1)}`;
+  return r < 0.3 ? `/apps/files/?dir=${dirOf(f)}` : r < 0.55 ? `GET ${dav}${f}` : r < 0.75 ? `/index.php/core/preview?fileId=${fileId(f)}&x=256&y=256&a=1`
+    : r < 0.9 ? '/ocs/v2.php/apps/notifications/api/v2/notifications?format=json' : `/s/k3RfQ9aZ/download?path=${dirOf(f)}&files=${baseOf(f)}`;
+}
+// What a session's client says about itself (User-Agent: free text, it can claim anything) and how it signed in. The
+// gateway never knows "phone" or "laptop"; the device type only decides what traffic the simulation makes. A device
+// token carries the name its owner gave it at enrolment, which is the nearest thing to a device name there is.
+const UA = {
+  laptop: [['Firefox 133 · Linux', 'Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0'], ['Chrome 131 · Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'],
+    ['Safari 18 · macOS', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15']],
+  phone: [['Element · Android', 'Element/1.6.24 (Google Pixel 8; Android 14; UP1A.231105.003)'], ['Nextcloud · iOS', 'Mozilla/5.0 (iOS) Nextcloud-iOS/6.1.0'], ['Safari · iOS', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1']],
+  tablet: [['Safari · iPadOS', 'Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'], ['Jellyfin · Android', 'Jellyfin-Android/2.6.2 (Android 13)']],
+  'sync client': [['Nextcloud desktop 3.15 · Windows', 'Mozilla/5.0 (Windows) mirall/3.15.2stable-Win64 (build 20241219) (Nextcloud, windows-10.0.22631 ClientArchitecture: x86_64 OsArchitecture: x86_64)'],
+    ['Nextcloud desktop 3.15 · Linux', 'Mozilla/5.0 (Linux) mirall/3.15.2 (Nextcloud, fedora-6.11.10 ClientArchitecture: x86_64 OsArchitecture: x86_64)']] };
+const TOKEN_NAMES = ['work laptop', 'home PC', 'my phone', 'Pixel', 'office desktop', 'tablet', 'personal laptop', 'iPhone'];
+const clientOf = s => s.token ? `token “${s.token}”` : s.uaShort;
+function newSession(p, src, now, into) {
+  p = p || rnd(people); src = src || (p.away && Math.random() < 0.5 ? p.away : p.home);
+  // a person's sessions are their devices: a second session is a different device where one is left
+  const have = new Set(sessions.filter(x => x.person === p).map(x => x.device)), left = DEVICE_W.filter(x => !have.has(x.d) && (x.d !== 'sync client' || p.likes.includes(byId.nextcloud)));
+  let device = pickW(left.length ? left : DEVICE_W).d; if (device === 'sync client' && !p.likes.includes(byId.nextcloud)) device = 'laptop';
+  const net = netFor(src), block = rnd(net.blocks);
+  // geoip only resolves to a city at best, so a session sits on its city's point: no scatter around it
+  const s = { who: p.name, person: p, src, device, ok: true, net, block, ip: block + '.' + (2 + Math.floor(Math.random() * 250)),
+    lon: src.lon, lat: src.lat, born: into ? now : now - Math.random() * sessionHours * 3600000, lastUse: new Map(), ep: null };
+  { const [short, full] = rnd(UA[device]); s.uaShort = short; s.ua = full;
+    // apps and sync clients hold a device token; a browser signs in with a cookie
+    s.token = device === 'sync client' || (device === 'phone' && !short.startsWith('Safari')) || short.startsWith('Jellyfin') ? rnd(TOKEN_NAMES) : null; }
+  const chat = p.likes.some(a => a.c && a.c.id === 'chat'), L = p.likes;
+  s.bg = [];
+  if (device === 'sync client') s.bg.push([byId.nextcloud, 2, 'PROPFIND /remote.php/dav/files/' + p.name + '/']);
+  if (chat && (device === 'phone' || device === 'laptop')) { const since = 's' + randTok(24); s.bg.push([byId.synapse, 2, () => `/_matrix/client/v3/sync?since=${since}&timeout=30000`]); }
+  if (device === 'phone' && L.includes(byId.nextcloud)) s.bg.push([byId.nextcloud, 0.5, '/ocs/v2.php/apps/notifications/api/v2/notifications?format=json']);
+  if (into) {        // signing in now: the sign-in page, the form, then whatever they came for
+    request(src, net, byId.accounts, '/login', true, '', now - 4000, into);
+    use(s, byId.accounts, 'POST /login', now, into); use(s, byId.accounts, '/', now + 300, into); }
+  return s;
+}
+function use(s, svc, path, t, into) { if ((s.lastUse.get(svc.id) || 0) < t) s.lastUse.set(svc.id, t); into.push({ t, s, svc, path }); }
+function emit(s, svc, rate, path, now, into) { const e = rate * appRate * 0.7 / 60; let k = Math.floor(e) + (Math.random() < e % 1 ? 1 : 0);
+  while (k-- > 0) use(s, svc, typeof path === 'function' ? path() : path, now + Math.random() * 700, into); }
+function episodeApp(s) { const L = s.person.likes;
+  if (s.device === 'sync client') return byId.nextcloud;
+  if (s.device === 'tablet') { const m = L.filter(a => a.c && a.c.id === 'media'); if (m.length) return rnd(m); }
+  return rnd(L); }
+function act(s, now, into) {
+  for (const [svc, r, path] of s.bg) emit(s, svc, r, path, now, into);
+  const E = EPISODE[s.device];
+  if (s.ep && now > s.ep.until) s.ep = null;
+  if (!s.ep && Math.random() < 0.7 / (E.every * 60)) s.ep = { app: episodeApp(s), until: now + 60000 * (E.last[0] + Math.random() * (E.last[1] - E.last[0])) };
+  if (s.ep) { const a = s.ep.app; emit(s, a, E.rate, a === byId.nextcloud ? () => nextcloudPath(s) : () => { const x = rnd(PATHS[a.id] || ['/']); return typeof x === 'function' ? x() : x; }, now, into); }
+  if (Math.random() < 0.7 / (4 * 3600)) ['/', '/devices', '/devices'].forEach((path, i) => use(s, byId.accounts, path, now + i * 200, into));   // managing their devices
+}
+const events = [];
+// about two sessions a person; the five minutes before the page opened are played through first, so it opens on a
+// site that has been running rather than one that has just woken up
+function populate() {
+  makePeople(userCount);
+  sessions.length = 0; events.length = 0; hits.clear(); appHits.clear(); rates.clear(); flows.clear(); big = null;
+  const now = Date.now(), from = now - RECENT_MS; nextBig = now + 8000;
+  for (const p of people) {
+    sessions.push(newSession(p, p.home, from));
+    if (p.far) sessions.push(newSession(p, p.away, from));
+    else for (let extra = Math.floor(Math.random() * 3); extra > 0; extra--) sessions.push(newSession(p, null, from));
+  }
+  for (let t = from; t < now; t += 700) churn(t);
+}
+let scanFrom = 0;
+let big = null, nextBig = 0;
+function bigDownloads(now, fresh) {
+  if (!bigOn) return;
+  if (big && (now > big.until || !sessions.includes(big.s))) { big = null; nextBig = now + 30000 + Math.random() * 40000; }
+  if (!big && now > nextBig) {
+    const cand = sessions.filter(s => !s.req && (s.device === 'sync client' || s.device === 'laptop') && s.person.likes.includes(byId.nextcloud));
+    if (cand.length) big = { s: rnd(cand), until: now + 60000 + Math.random() * 60000, file: `Footage/flight-${String(400 + Math.floor(Math.random() * 90)).padStart(4, '0')}.mp4` }; }
+  // one large file, fetched as ranged GETs of a few megabytes each, about 8 a second: every chunk is the same URL
+  if (big) for (let k = 0; k < 5 + Math.floor(Math.random() * 3); k++) {
+    use(big.s, byId.nextcloud, `GET /remote.php/dav/files/${big.s.who}/${big.file}`, now + Math.random() * 700, fresh);
+    fresh[fresh.length - 1].bytes = Math.round(between(2e6, 6e6, Math.random())); }
+}
+function request(src, net, svc, path, ok, why, t, into, extra) {
+  const block = rnd(net.blocks), s = Object.assign({ who: null, src, net, block, ip: block + '.' + (2 + Math.floor(Math.random() * 250)), svc, path, ok, why: ok ? '' : why,
+    lon: src.lon, lat: src.lat, born: t, req: true }, extra);
+  sessions.push(s); into.push({ t, s, svc, path, host: s.hostname });
+}
+// the ordinary background: people on their way in, mistyped passwords, sync clients whose token has run out (they know
+// exactly where their files are), and bots trying their luck
+function knock(t, into) {
+  const r = Math.random(), p = rnd(people), src = p.away && Math.random() < 0.3 ? p.away : p.home, acc = byId.accounts;
+  if (r < 0.2) request(src, netFor(src), acc, '/login', true, '', t, into);         // opened the sign-in page and went no further
+  else if (r < 0.45) { const from = Math.random() < 0.3 ? rnd(SOURCES.filter(x => x.hostile && x !== SCANNER)) : src; request(from, netFor(from), acc, 'POST /login', false, 'bad sign-in', t, into); }
+  else if (r < 0.8) request(src, netFor(src), byId.nextcloud, '/remote.php/dav/files/' + p.name + '/', false, 'expired token', t, into);
+  else { const from = rnd(SOURCES.filter(x => x !== SCANNER)), name = rnd(SCAN_HOSTS), svc = PUBLIC.find(x => x.host === name) || UNKNOWN;
+    request(from, netFor(from), svc, rnd(SCAN_PATHS), false, svc === UNKNOWN ? 'unknown host' : 'not signed in', t, into, { hostname: name + '.' + DOMAIN }); }
+}
+// A crawler, sent on demand from the controls: one network, robots.txt first on a few hosts (one of them a guess), then
+// a page or two. robots.txt is public, so a real host answers it; a guessed name has nothing behind it.
+const planned = [];        // requests timed for the next few seconds, released by churn as their time comes
+function sendCrawler(now = Date.now()) {
+  const from = rnd(SOURCES.filter(x => x !== SCANNER)), net = netFor(from), hosts = [...PUBLIC].sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 3));
+  const guess = rnd(SCAN_HOSTS.filter(h => !PUBLIC.some(x => x.host === h))), names = [...hosts.map(x => x.host), guess];
+  let t = now;
+  for (const name of names) { const svc = PUBLIC.find(x => x.host === name) || UNKNOWN;
+    for (const path of ['/robots.txt', ...(svc === UNKNOWN ? [] : [rnd(['/', '/login', '/sitemap.xml'])])]) {
+      const ok = svc !== UNKNOWN && (path === '/robots.txt' || (svc.id === 'accounts' && path === '/login'));
+      planned.push({ t: t += 400 + Math.random() * 1200, f: (tt, into) => request(from, net, svc, path, ok, svc === UNKNOWN ? 'unknown host' : 'not signed in', tt, into, { hostname: name + '.' + DOMAIN }) }); } }
+  return { net: `${net.name} · AS${net.asn}`, city: from.city, hosts: names.map(n => n + '.' + DOMAIN) };
+}
+// ---------- emergency action: block a resource ----------
+// A guard blocks a host or a path, as a regular expression over host/path?query, like a rule. The gateway would answer
+// anything under it with a full-page "Access blocked" (HTTP 403) that names the resource and offers "Request access";
+// a request lands in the guards' Alerts tab, where Allow lets that one person through and Keep blocked answers no.
+// This page is not a proxy, so the block is simulated: requests that match are drawn as refused, "blocked".
+const BLOCK_KEY = 'netwatch.blocks';
+let blocks = []; try { blocks = JSON.parse(localStorage.getItem(BLOCK_KEY) || '[]'); } catch (e) {}
+const compileBlock = b => { try { b.rx = new RegExp(b.re); } catch (e) { b.rx = null; } b.allow = b.allow || []; b.n = b.n || 0; return b; };
+blocks.forEach(compileBlock);
+const saveBlocks = () => { try { localStorage.setItem(BLOCK_KEY, JSON.stringify(blocks.map(({ id, re, label, at, allow, t }) => ({ id, re, label, at, allow, t })))); } catch (e) {} };
+const blockOf = e => { if (!blocks.length) return null; const txt = reqText(e); return blocks.find(b => b.rx && b.t <= e.t && b.rx.test(txt) && !(e.s.who && b.allow.includes(e.s.who))) || null; };
+const accessReqs = [], askedFor = new Set();
+const REASONS = ['I need the site plan for tomorrow\'s flight.', 'Working on the Q3 report, deadline Friday.', 'This is my own folder?', 'Client asked for the photos this morning.',
+  '', 'Was in the middle of syncing, now everything is stuck.', 'Need to check the inspection findings before the call.'];
+function applyBlocks(fresh) { if (!blocks.length) return;
+  for (const e of fresh) { const b = blockOf(e); if (!b) continue; e.blocked = b.id; b.n++;
+    // some of the people turned away ask for access from the page, a little later
+    const k = e.s.who + '|' + b.id;
+    if (e.s.who && !askedFor.has(k) && e.s.device !== 'sync client' && Math.random() < 0.3) { askedFor.add(k);
+      planned.push({ t: e.t + 4000 + Math.random() * 12000, f: tt => accessReqs.push({ id: 'q' + Math.random().toString(36).slice(2, 8), who: e.s.who, block: b.id, url: reqText(e).split('?')[0], t: tt, reason: rnd(REASONS), state: 'open' }) }); } } }
+function scanRequest(t, into) {
+  const name = rnd(SCAN_HOSTS), svc = PUBLIC.find(x => x.host === name) || UNKNOWN, q = Math.random();
+  const path = rnd(SCAN_PATHS) + (q < 0.2 ? `?token=${SCAN_TOKEN}` : q < 0.3 ? '?id=1%27%20OR%20%271%27%3D%271' : q < 0.35 ? '?file=../../../../etc/passwd' : '');
+  const intoBurst = ((t - scanFrom) % (SCAN_BURST + SCAN_PAUSE)) / SCAN_BURST;      // 0 at the start of a burst, 1 at its end
+  let ok = false, why;
+  if (svc === UNKNOWN) why = 'unknown host';
+  else if (Math.random() < intoBurst * 0.7) why = 'throttled (429)';                 // the gateway's failure count catches up
+  else if (svc.id === 'accounts' && path.split('?')[0] === '/login') ok = true;                    // the sign-in page is the only thing let in
+  else why = 'not signed in';
+  const s = { who: null, src: SCANNER, svc, ok, why: ok ? '' : why, path, hostname: name + '.' + DOMAIN, ip: SCANNER.ip, net: SCANNER.network, block: SCANNER.network.blocks[0],
+    lon: SCANNER.lon, lat: SCANNER.lat, born: t, req: true, scan: true };
+  sessions.push(s); into.push({ t, s, svc, path, host: s.hostname });
+}
+function churn(now = Date.now()) {
+  const fresh = [];
+  // Renew expired device sessions for the same person to keep the user count exact.
+  for (let i = sessions.length - 1; i >= 0; i--) {
+    const s = sessions[i];
+    if (s.req) { if (now - s.born > REQ_TTL) sessions.splice(i, 1); continue; }
+    if (!s.person.far && Math.random() < 0.7 / (sessionHours * 3600)) {
+      sessions.splice(i, 1);
+      sessions.push(newSession(s.person, null, now, fresh));
+    }
+  }
+  for (const s of sessions) if (!s.req) act(s, now, fresh);
+  if (Math.random() < 0.7) knock(now + Math.random() * 700, fresh);
+  if (scanOn && (now - scanFrom) % (SCAN_BURST + SCAN_PAUSE) < SCAN_BURST)        // about 18 requests a second while it bursts
+    for (let k = 0; k < 12 + Math.floor(Math.random() * 3); k++) scanRequest(now + Math.random() * 700, fresh);
+  bigDownloads(now, fresh);
+  for (let i = planned.length - 1; i >= 0; i--) if (planned[i].t <= now + 700) { planned[i].f(planned[i].t, fresh); planned.splice(i, 1); }
+  applyBlocks(fresh);
+  events.unshift(...fresh.sort((a, b) => b.t - a.t));
+  while (events.length && now - events[events.length - 1].t > RECENT_MS + 30000) events.pop();
+}
+
+// ---------- state ----------
+let filter = 'all', hover = null;                    // filter: which kind of request; hover previews one thing: {node} | {place} | {person} | {net}
+// The filter list: whatever was clicked. Filters answer three questions: who (people and networks), from where
+// (places), and what was asked (paths). Inside a question they widen (this person or that network); across questions
+// they narrow (this person, under this path). Matches are either highlighted, with the rest dimmed, or the only things drawn.
+const F = []; let fMode = 'hl';
+const FWORD = { person: 'person', sess: 'session', net: 'network', place: 'place', row: 'path' };
+const hasF = (t, v) => F.some(f => f.t === t && f.v === v), fOf = t => F.filter(f => f.t === t).map(f => f.v);
+const kindOk = s => filter === 'all' || (filter === 'user' ? !!s.who : filter === 'anon' ? !s.who : !s.ok);
+const rowKeys = id => tree.get(id) ? tree.get(id).st.keys : new Set();
+const sTest = { sess: (s, v) => sidOf(s) === +v, person: (s, v) => s.who === v, net: (s, v) => swarmKey(s) === v, place: (s, v) => s.src.city === v, row: (s, v) => rowKeys(v).has(bkey(s)) };
+const eTest = { sess: (e, v) => sidOf(e.s) === +v, person: (e, v) => e.s.who === v, net: (e, v) => swarmKey(e.s) === v, place: (e, v) => e.s.src.city === v, row: (e, v) => chainOf(e).includes(v) };
+const bTest = { sess: (b, v) => b.ss.some(x => sidOf(x) === +v), person: (b, v) => b.kind === 'user' && b.label === v, net: (b, v) => b.sk === v, place: (b, v) => b.places.has(v), row: (b, v) => rowKeys(v).has(b.key) };
+const QUESTIONS = [['person', 'sess', 'net'], ['place'], ['row']];
+const matches = (test, x) => QUESTIONS.every(ts => { const fs = F.filter(f => ts.includes(f.t)); return !fs.length || fs.some(f => test[f.t](x, f.v)); });
+const onlyF = () => fMode === 'only' && F.length > 0, hlF = () => fMode === 'hl' && F.length > 0;
+const eShow = e => inViewport(e.s) && kindOk(e.s) && !isHidden(e.s) && (!onlyF() || matches(eTest, e));
+const kind = s => !s.ok ? 'deny' : s.who ? 'user' : 'anon';
+const show = s => kindOk(s) && !isHidden(s) && (!onlyF() || matches(sTest, s));
+
+// ---------- bundles ----------
+// One bundle per signed-in person; requests from anyone not signed in are bundled by network. Each bundle draws one curve for every
+// place it comes from and every app it reaches, as wide as the sessions it carries.
+let bundles = [];
+// Requests from anyone not signed in are grouped by who owns the network it comes from, by /24 block, or by city.
+const anonGroup = s => groupBy === 'owner' ? 'AS' + s.net.asn : groupBy === 'block' ? s.block : s.src.city;
+const anonLabel = s => groupBy === 'owner' ? `${s.net.name} · AS${s.net.asn}` : groupBy === 'block' ? `${s.block}.0/24 · ${s.net.name}` : `${s.src.city}, ${s.src.cc}`;
+const bkey = s => s.who ? 'u:' + s.who : (s.ok ? 'p:' : 'x:') + anonGroup(s);
+// When each strand (bundle → app) and each app was last asked for something. A strand that is new is a hit now;
+// right after the sessions are made, strands get a made-up last hit somewhere in the past minute and a half.
+const hits = new Map(), appHits = new Map();
+function recordHits() {
+  const now = Date.now();
+  for (const e of events) { if (e.t > now) continue; if (e.seen) break; e.seen = true;
+    const k = bkey(e.s) + '|' + e.svc.id; if ((hits.get(k) || 0) < e.t) hits.set(k, e.t);
+    if (e.s.ok && (appHits.get(e.svc.id) || 0) < e.t) appHits.set(e.svc.id, e.t);
+    // bytes are counted against every row the request passes through, so a strand is as thick as what went down
+    // under the row it ends at, not as thick as everything that person took from the host
+    const by = bytesOf(e), sid = sidOf(e.s); bump(swarmKey(e.s), e.t, by); if (e.s.who) bump('s:' + sid, e.t, by);
+    bumpFlow(sid + '|*', e.t, by); for (const id of chainOf(e)) bumpFlow(sid + '|' + id, e.t, by); }
+  if (now - flowPruned > 15000) { flowPruned = now; for (const [k, r] of flows) if (now - r.last > 120000) flows.delete(k); }
+}
+// How busy each person is (or, for requests not signed in, each network): requests a minute, smoothed over about 20 s ("now") and
+// over about 5 minutes ("lately"). Nothing compares these to a threshold; the swarm just puts them where they are.
+const RATE_FAST = 20000, RATE_SLOW = 300000;
+const rates = new Map();
+const swarmKey = s => s.who ? 'u:' + s.who : 'a:' + anonGroup(s);
+function bump(k, t, bytes = 0) {
+  let r = rates.get(k); if (!r) rates.set(k, r = { f: 0, s: 0, bf: 0, bs: 0, t, last: 0 });
+  if (t >= r.t) { const d = t - r.t, a = Math.exp(-d / RATE_FAST), c = Math.exp(-d / RATE_SLOW);
+    r.f = r.f * a + 1; r.s = r.s * c + 1; r.bf = r.bf * a + bytes; r.bs = r.bs * c + bytes; r.t = t; }
+  else { const a = Math.exp(-(r.t - t) / RATE_FAST), c = Math.exp(-(r.t - t) / RATE_SLOW); r.f += a; r.s += c; r.bf += bytes * a; r.bs += bytes * c; }
+  if (t > r.last) r.last = t;
+}
+// downloaded a second, smoothed the same two ways
+function perSec(k, now) { const r = rates.get(k); if (!r) return [0, 0]; const d = Math.max(0, now - r.t);
+  return [r.bf * Math.exp(-d / RATE_FAST) * 1000 / RATE_FAST, r.bs * Math.exp(-d / RATE_SLOW) * 1000 / RATE_SLOW]; }
+// Flows: what each session sends down each row of the tree, as requests a minute and bytes a second, smoothed like
+// "now". A request counts for every row on its path, so a host's flow is the sum of its paths' flows. Every strand's
+// width comes from flows through one function, so what goes into a person's dot matches what comes out of it, and a
+// person's sessions can be drawn apart. Session ids are made here; a real gateway would hand them out.
+let SID = 0, flowPruned = 0;
+const sidOf = s => s.id || (s.id = ++SID);
+const sidHex = sid => ((sid * 2654435761) >>> 0).toString(16).padStart(8, '0').slice(-4);      // a short, stable-looking session id
+const sessName = s => `${s.who}.${sidHex(sidOf(s))}`;
+const flows = new Map();
+function bumpFlow(k, t, bytes) { let r = flows.get(k); if (!r) flows.set(k, r = { q: 0, b: 0, t, last: 0 });
+  if (t >= r.t) { const a = Math.exp(-(t - r.t) / RATE_FAST); r.q = r.q * a + 1; r.b = r.b * a + bytes; r.t = t; }
+  else { const a = Math.exp(-(r.t - t) / RATE_FAST); r.q += a; r.b += bytes * a; }
+  if (t > r.last) r.last = t; }
+const flowAt = (k, now) => { const r = flows.get(k); if (!r) return null; const a = Math.exp(-Math.max(0, now - r.t) / RATE_FAST);
+  return { rpm: r.q * a * 60000 / RATE_FAST, bps: r.b * a * 1000 / RATE_FAST, last: r.last }; };
+// several flows together: rates add, the newest request wins
+function flowSum(keys, now) { const f = { rpm: 0, bps: 0, last: 0 }; for (const k of keys) { const x = flowAt(k, now); if (x) { f.rpm += x.rpm; f.bps += x.bps; f.last = Math.max(f.last, x.last); } } return f; }
+// the one width: a little for how often, more for how much
+const flowW = f => Math.min(12, 0.5 + Math.min(2.5, Math.sqrt(f.rpm) * 0.35) + Math.max(0, Math.log10(Math.max(f.bps, 1) / 3e4)) * 2.4);
+function perMin(k, now) { const r = rates.get(k); if (!r) return [0, 0]; const d = Math.max(0, now - r.t);
+  return [r.f * Math.exp(-d / RATE_FAST) * 60000 / RATE_FAST, r.s * Math.exp(-d / RATE_SLOW) * 60000 / RATE_SLOW]; }
+// Idle: a session that has asked for nothing for a minute leaves the board. It is still signed in (the readouts still
+// count it); it is just not doing anything to look at. Its strands fade over that minute, and so does its dot.
+const IDLE_MS = 60000, FADE_MS = 20000, PULSE_MS = 650;
+const fadeOf = age => Math.exp(-Math.max(0, age) / FADE_MS);          // half gone in about 14 s, almost nothing at a minute
+const idleFade = age => Math.max(0, Math.min(1, (IDLE_MS - age) / (IDLE_MS - 20000)));   // full for 20 s, gone at a minute
+const pulseOf = age => age >= 0 && age < PULSE_MS ? 1 - age / PULSE_MS : 0;
+function rebuild() {
+  const m = new Map(), now = Date.now();
+  // people who are picked (a person filter, or one of their sessions) are drawn session by session
+  const split = new Set(fOf('person')); for (const v of fOf('sess')) { const x = sessions.find(y => sidOf(y) === +v); if (x) split.add(x.who); }
+  for (const s of sessions) {
+    if (!show(s)) continue;
+    if (!s.req && ![...s.lastUse.values()].some(t => now - t < IDLE_MS) && !(s.who && hasF('person', s.who)) && !marks.has(swarmKey(s)) && !alerts.has(swarmKey(s)) && !notes.has(swarmKey(s))) continue;      // idle
+    const one = s.who && split.has(s.who), key = one ? bkey(s) + '#' + sidOf(s) : bkey(s);
+    let b = m.get(key);
+    if (!b) m.set(key, b = { key, ek: bkey(s), sk: swarmKey(s), dk: one ? 's:' + sidOf(s) : swarmKey(s), sid: one ? sidOf(s) : null, name: one ? sessName(s) : null, device: clientOf(s),
+      kind: kind(s), city: s.src.city, label: s.who || anonLabel(s), net: s.net, places: new Map(), apps: new Map(), n: 0, ss: [] });
+    b.n++; b.ss.push(s);
+    const pk = s.src.city; const p = b.places.get(pk) || b.places.set(pk, { src: s.src, lon: 0, lat: 0, n: 0, apps: new Set(), ss: [] }).get(pk);
+    p.lon += s.lon; p.lat += s.lat; p.n++; p.ss.push(s);
+    // a strand to an app is there because this session asked it for something lately, not because of who they are
+    const used = s.req ? [s.svc.id] : [...s.lastUse].filter(([, t]) => now - t < IDLE_MS).map(([id]) => id);
+    for (const id of used) { b.apps.set(id, (b.apps.get(id) || 0) + 1); p.apps.add(id); }
+  }
+  for (const b of m.values()) { for (const p of b.places.values()) { p.lon /= p.n; p.lat /= p.n; }
+    const ps = [...b.places.values()].map(p => p.src);
+    b.two = twoRule && b.kind === 'user' && ps.some((a, i) => ps.slice(i + 1).some(c => km(a, c) > FAR_KM)); }
+  bundles = [...m.values()];
+  // someone with an alert or a held highlight stays on the board after their last session ends, as a dot with no strands,
+  // until it is dismissed or times out
+  const here = new Set(bundles.map(b => b.sk));
+  for (const a of [...alerts.values(), ...[...new Set([...marks.keys(), ...notes.keys()])].filter(k => !alerts.has(k)).map(k => held.get(k)).filter(Boolean)]) if (!here.has(a.key) && (!onlyF() || matches(bTest, { key: a.user ? 'u:' + a.label : 'x:' + a.key.slice(2), sk: a.key, places: new Map([[a.src.city, 1]]) })))
+    bundles.push({ key: (a.user ? 'u:' : 'x:') + a.key.slice(2), sk: a.key, kind: a.user ? 'user' : 'deny', city: a.src.city, label: a.label, net: a.net, places: new Map(), apps: new Map(), n: 0, ss: [], gone: true, lat: a.src.lat, ek: (a.user ? 'u:' : 'x:') + a.key.slice(2), dk: a.key });
+  for (const b of bundles) if (b.kind !== 'user') netName.set(b.key, b.label);
+}
+
+// ---------- stage geometry ----------
+const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0, G = { x: 0, y: 0, R: 100 }, VR = 0, zoom = 1, rotLon = 70, rotLat = 30, drag = null, dots;
+const seen = (x, y, z) => z > 0 && x > 0 && x < VR && y > 0 && y < H;      // on the near side and inside the globe's viewport
+const inView = (x, y) => x > 0 && x < VR && y > 0 && y < H;
+// sessions on the far side still show, seen through the globe: faint while it spins, nearly gone once zoomed in
+const backDim = () => backMode === 'hide' ? 0 : zoom < 1.15 ? 0.3 : Math.max(0.03, 0.3 / zoom ** 2);
+const occ = z => z > 0 ? 1 : backDim();
+// Fade in the last few pixels of a viewport. Never move a projected point to its boundary.
+const edgeFade = distance => Math.max(0, Math.min(1, distance / 18));
+const globeFade = (x, y) => edgeFade(Math.min(x, VR - x, y, H - y));
+function placePt(src) { const [x, y, z] = proj(src.lon, src.lat);
+  return { x, y, z, alpha: globeFade(x, y) * occ(z) }; }
+dots = window.LAND_DOTS || [];
+let RX0 = 0;                   // where the tree starts; strands end at its gutter
+const treeEl = document.getElementById('tree');
+function size() {
+  const r = cv.getBoundingClientRect(), k = devicePixelRatio || 1;
+  W = r.width; H = r.height; cv.width = W * k; cv.height = H * k; cx.setTransform(k, 0, 0, k, 0, 0);
+  G = { x: W * 0.18, y: H * 0.5, R: Math.min(W * 0.15, H * 0.42) }; VR = G.x + G.R + 12;
+  RX0 = Math.round(W - Math.min(W * 0.40, 640)); treeEl.style.left = RX0 + 'px';
+}
+new ResizeObserver(size).observe(cv);
+
+// ---------- globe ----------
+function proj(lon, lat) {
+  const l = (lon + rotLon) * rad, p = lat * rad, p0 = rotLat * rad;
+  const x = Math.cos(p) * Math.sin(l), y = Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l);
+  const z = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l);
+  return [G.x + x * G.R * zoom, G.y - y * G.R * zoom, z];
+}
+function unproj(mx, my) {     // the lon/lat under a point, or null off the globe
+  const px = (mx - G.x) / (G.R * zoom), py = -(my - G.y) / (G.R * zoom), rho = Math.hypot(px, py); if (rho > 1) return null;
+  const c = Math.asin(rho), p0 = rotLat * rad; if (rho < 1e-9) return [-rotLon, rotLat];
+  const lat = Math.asin(Math.cos(c) * Math.sin(p0) + py * Math.sin(c) * Math.cos(p0) / rho) / rad;
+  const lon = -rotLon + Math.atan2(px * Math.sin(c), rho * Math.cos(c) * Math.cos(p0) - py * Math.sin(c) * Math.sin(p0)) / rad;
+  return [lon, lat];
+}
+let zoomFocus;
+function zoomAt(mx, my, f) {
+  zoomFocus = [mx, my];
+  const before = unproj(mx, my); zoom = Math.max(1, Math.min(12, zoom * f)); const after = unproj(mx, my);
+  if (before && after) { rotLon -= before[0] - after[0]; rotLat = Math.max(-85, Math.min(85, rotLat + before[1] - after[1])); }
+}
+function drawGlobe() {
+  cx.save(); cx.beginPath(); cx.rect(0, 0, VR, H); cx.clip();
+  cx.beginPath(); cx.arc(G.x, G.y, G.R * zoom, 0, 7); cx.fillStyle = C.box; cx.fill(); cx.strokeStyle = C.edge; cx.lineWidth = 1; cx.stroke();
+  cx.fillStyle = C.land;
+  const d = Math.min(4, 1 + zoom * 0.25);
+  for (const [lo, la] of dots) { const [x, y, z] = proj(lo, la); if (seen(x, y, z)) { cx.globalAlpha = 0.3 + 0.4 * z; cx.fillRect(x - d / 2, y - d / 2, d, d); } }
+  cx.globalAlpha = 1;
+  // the edge of the globe's viewport, once the globe overflows it
+  cx.restore();
+  if (G.R * zoom > VR - G.x) { cx.strokeStyle = C.edge; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(VR, 0); cx.lineTo(VR, H); cx.stroke(); }
+}
+
+// ---------- bundled curves ----------
+const line = d3.line().curve(d3.curveBundle.beta(0.85)).context(cx);
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+function label(text, x, y, font, color, max) { cx.font = font; if (max != null) text = fit(text, max, font); cx.lineJoin = 'round'; cx.strokeStyle = C.bg; cx.lineWidth = 3.5; cx.strokeText(text, x, y); cx.fillStyle = color; cx.fillText(text, x, y); }
+const netName = new Map();   // bundle key -> its label, for naming the networks behind a URL
+const nets = keys => { const n = [...keys].filter(k => !k.startsWith('u:')).map(k => netName.get(k) || k); return n.length ? ` · not signed in, from ${n.slice(0, 4).join(', ')}${n.length > 4 ? ` and ${n.length - 4} more` : ''}` : ''; };
+const hitBy = (hover, b) => !!hover && (hover.node ? !!tree.get(hover.node) && tree.get(hover.node).st.keys.has(b.key) : hover.person ? b.key === 'u:' + hover.person : hover.net ? b.sk === hover.net : b.places.has(hover.place));
+// What the filters match stays lit (when matches are highlighted); hovering previews one more thing on top.
+const litB = b => (hlF() && matches(bTest, b)) || hitBy(hover, b);
+let twos = [];                // labelled bundles this frame: people in two far places, and picked people
+// the great circle between two places, drawn on the globe's surface where it faces us
+function surfaceArc(a, b) {
+  const v = (lo, la) => [Math.cos(la * rad) * Math.cos(lo * rad), Math.cos(la * rad) * Math.sin(lo * rad), Math.sin(la * rad)];
+  const A = v(a.lon, a.lat), B = v(b.lon, b.lat), d = Math.acos(Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2])) || 1e-6;
+  const pts = [];
+  for (let i = 0; i <= 64; i++) { const t = i / 64, s1 = Math.sin((1 - t) * d) / Math.sin(d), s2 = Math.sin(t * d) / Math.sin(d);
+    const q = [A[0] * s1 + B[0] * s2, A[1] * s1 + B[1] * s2, A[2] * s1 + B[2] * s2];
+    pts.push(proj(Math.atan2(q[1], q[0]) / rad, Math.asin(Math.max(-1, Math.min(1, q[2]))) / rad)); }
+  const a0 = cx.globalAlpha;
+  for (const front of [false, true]) { cx.globalAlpha = a0 * (front ? 1 : backDim()); cx.beginPath(); let pen = false;
+    for (const [x, y, z] of pts) { if ((z > 0) === front && inView(x, y)) { pen ? cx.lineTo(x, y) : cx.moveTo(x, y); pen = true; } else pen = false; }
+    cx.stroke(); }
+  cx.globalAlpha = a0;
+}
+const gap = () => RX0 - VR;
+const placeExit = y => [VR + 14, G.y + (y - G.y) * 0.55];
+const hash = k => { let h = 2166136261; for (const c of k) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
+// GeoIP stops at the city. Pack providers inside it, with one dot per person per provider.
+const EXPAND = 2.5;
+let clusters = new Map();
+function computeClusters() {
+  clusters = new Map(); if (zoom < EXPAND) return;
+  const spacing = Math.min(24, 5 + (zoom - EXPAND) * 3);
+  const by = new Map();
+  for (const b of bundles) if (b.kind === 'user' && swarm.get(b.dk)?.alpha) for (const session of b.ss) {
+    const { src, net } = session;
+    if (!by.has(src)) by.set(src, new Map());
+    const providers = by.get(src);
+    if (!providers.has(net)) providers.set(net, new Map());
+    const people = providers.get(net);
+    if (!people.has(b.label)) people.set(b.label, { b, net, pt: null });
+  }
+  for (const [src, providers] of by) {
+    const [x, y, z] = proj(src.lon, src.lat); if (!seen(x, y, z)) continue;
+    const largest = Math.max(...[...providers.values()].map(p => p.size));
+    const s = Math.min(spacing, Math.max(5, Math.min(VR, H) / (5 * Math.sqrt(largest))));
+    const groups = [...providers].sort(([a], [b]) => a.asn - b.asn).map(([net, people]) => {
+      const dots = [...people.values()].sort((a, b) => a.b.label.localeCompare(b.b.label));
+      const radius = s * 0.66 * Math.sqrt(dots.length - 1) + 9;
+      const header = providers.size > 1 && radius >= 25 ? 18 : 0;
+      return { net, people, dots, header, r: radius + header / 2 + 3 };
+    });
+    d3.packSiblings(groups);
+    const R = d3.packEnclose(groups).r + (groups.length > 1 ? 5 : 0);
+    for (const g of groups) {
+      g.x += x; g.y += y; g.r -= 3;
+      g.dots.forEach((dot, i) => {
+        const r = s * 0.66 * Math.sqrt(i), a = i * 2.39996;
+        dot.pt = [g.x + r * Math.cos(a), g.y + g.header / 2 + r * Math.sin(a)];
+      });
+    }
+    const dots = groups.flatMap(g => g.dots);
+    clusters.set(src.city, { src, x, y, s, R, groups, providers, dots, alpha: globeFade(x, y), count: new Set(dots.map(d => d.b.label)).size });
+  }
+  // In a crowded region, open the city nearest the zoom gesture first.
+  const [fx, fy] = zoomFocus || [G.x, G.y], distance = c => Math.hypot(c.x - fx, c.y - fy);
+  const opened = [];
+  for (const c of [...clusters.values()].sort((a, b) => distance(a) - distance(b))) {
+    if (opened.some(o => Math.hypot(o.x - c.x, o.y - c.y) < o.R + c.R + 20)) clusters.delete(c.src.city);
+    else opened.push(c);
+  }
+}
+function drawClusters(any) {
+  const boxes = [], free = bx => !boxes.some(o => bx[0] < o[0] + o[2] && o[0] < bx[0] + bx[2] && bx[1] < o[1] + o[3] && o[1] < bx[1] + bx[3]);
+  cx.save(); cx.beginPath(); cx.rect(0, 0, VR, H); cx.clip();
+  for (const c of clusters.values()) {
+    cx.beginPath(); cx.arc(c.x, c.y, c.R, 0, 7); cx.fillStyle = C.bg; cx.globalAlpha = 0.8 * c.alpha; cx.fill(); cx.globalAlpha = c.alpha;
+    cx.setLineDash([3, 3]); cx.strokeStyle = C.edge; cx.lineWidth = 1; cx.stroke(); cx.setLineDash([]);
+    cx.textAlign = 'center';
+    const title = (text, x, y, font, color) => {
+      label(text, x, y, font, color);
+      const w = cx.measureText(text).width; boxes.push([x - w / 2, y - 12, w, 16]);
+    };
+    const single = c.groups.length === 1;
+    title(`${c.src.city}, ${c.src.cc} · ${c.count} ${c.count === 1 ? 'person' : 'people'}`, c.x, c.y - c.R - (single ? 20 : 6), '600 12px "Noto Sans",sans-serif', C.ink);
+    c.titleBox = boxes.at(-1);
+    for (const g of c.groups) {
+      const font = '600 11px "Noto Sans",sans-serif';
+      if (single) { title(g.net.name, c.x, c.y - c.R - 6, font, C.mute); continue; }
+      cx.beginPath(); cx.arc(g.x, g.y, g.r, 0, 7);
+      cx.fillStyle = C.user; cx.globalAlpha = 0.07 * c.alpha; cx.fill();
+      cx.lineWidth = 1; cx.strokeStyle = C.mute; cx.globalAlpha = 0.75 * c.alpha; cx.stroke(); cx.globalAlpha = c.alpha;
+      if (g.header) {
+        cx.font = font;
+        const short = g.net.name.split(' ')[0];
+        const unique = c.groups.every(other => other === g || other.net.name.split(' ')[0] !== short);
+        const name = cx.measureText(g.net.name).width <= 2 * Math.sqrt(30 * g.r - 225) ? g.net.name : unique ? short : g.net.name.split(' ').at(-1);
+        title(name, g.x, g.y - g.r + 16, font, C.ink);
+      }
+    }
+  }
+  cx.textAlign = 'left';
+  // people who matter right now get their names first, then everyone else where there is room
+  const rank = b => (hover && hover.person === b.label ? 0 : hasF('person', b.label) ? 1 : b.two ? 2 : 3);
+  const all = []; for (const c of clusters.values()) for (const { b, pt } of c.dots) if (inView(...pt)) all.push([c, b, pt]);
+  for (const [c, b, [x, y]] of all) { const dim = any && !litB(b);
+    const lb = loudB(b, any, !dim); cx.globalAlpha = c.alpha * globeFade(x, y) * (dim && !lb ? 0.25 : 1); cx.fillStyle = isMarked(b) ? markCol(b.sk) : b.two ? C.two : C.user;
+    cx.beginPath(); cx.arc(x, y, Math.min(5, 2 + c.s * 0.12), 0, 7); cx.fill();
+    if (hasF('person', b.label) || (hover && hover.person === b.label)) { cx.strokeStyle = C.ink; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x, y, Math.min(5, 2 + c.s * 0.12) + 2.5, 0, 7); cx.stroke(); } }
+  cx.globalAlpha = 1;
+  for (const [c, b, [x, y]] of all.sort((p, q) => rank(p[1]) - rank(q[1]))) { const dim = any && !litB(b);
+    if (rank(b) === 3 && (c.s < 15 || dim)) continue;
+    cx.font = '11px "Noto Sans",sans-serif'; const w = cx.measureText(b.label).width, bx = [x + 6, y - 7, w + 2, 13];
+    if (!free(bx) || (rank(b) === 3 && c.dots.some(({ pt: [dx, dy] }) => dx > x + 2 && dx < x + w + 12 && Math.abs(dy - y) < 10))) continue;
+    boxes.push(bx);
+    cx.globalAlpha = c.alpha * globeFade(x, y);
+    label(b.label, x + 7, y + 4, `${rank(b) < 3 ? 600 : 400} 11px "Noto Sans",sans-serif`, b.two ? C.two : rank(b) < 3 ? C.ink : C.mute); }
+  cx.restore(); cx.textAlign = 'start';
+}
+function drawSwarm(any, now) {
+  const B = swarmB, V = swarmV;
+  // the scale: faint lines at 1, 3, 10, 30 ... requests a minute; zoomed in, the in-between ones are worth having
+  cx.textAlign = 'center'; cx.strokeStyle = C.line; cx.lineWidth = 1;
+  for (const v of sz > 2.5 ? [0.3, 1, 3, 10, 30, 100, 300, 1000, 3000] : [1, 10, 100, 1000]) { const x = rateX(v, B); if (x < V.x0 - 2 || x > V.x1 + 2) continue;
+    cx.globalAlpha = 0.7; cx.beginPath(); cx.moveTo(x, V.y0 - 8); cx.lineTo(x, V.y1 + 6); cx.stroke(); cx.globalAlpha = 1;
+    label(String(v), x, V.y1 + 20, '10px "Noto Sans",sans-serif', C.mute); }
+  label(sz > 1 ? '◂ quieter' : 'quiet', V.x0, V.y0 - 16, '600 11px "Noto Sans",sans-serif', C.mute);
+  label('busy · requests a minute', V.x1 - 40, V.y0 - 16, '600 11px "Noto Sans",sans-serif', C.mute);
+  if (sz > 1.01) label(`${sz.toFixed(1)}× · drag to move · double-click empty space for all`, (V.x0 + V.x1) / 2, V.y0 - 30, '600 11px "Noto Sans",sans-serif', C.ink);
+  cx.textAlign = 'left';
+  const visible = [...swarm.values()].filter(d => d.alpha > 0);
+  cx.save(); cx.beginPath(); cx.rect(V.x0 - 18, V.y0 - 12, V.x1 - V.x0 + 36, V.y1 - V.y0 + 24); cx.clip();
+  const lit = d => !any || d.bs.some(litB);
+  // a ring and a name for whatever matches every filter, or for whoever asked for the row being hovered
+  const hovRow = hover && hover.node;
+  const asked = d => hovRow ? d.bs.some(b => rowKeys(hovRow).has(b.key)) : F.length > 0 && d.bs.some(b => matches(bTest, b));
+  // tails: where each dot has been over the last few minutes, so a change shows as a streak
+  cx.lineCap = 'round';
+  for (const d of visible) { if (Math.abs(d.x - d.xs) < 3) continue;
+    cx.globalAlpha = d.alpha * (lit(d) ? 0.5 : 0.08);
+    const color = d.user ? C.user : C.anon;
+    if (d.xs < V.x0 || d.xs > V.x1) {
+      const edge = d.xs < V.x0 ? V.x0 : V.x1;
+      const gradient = cx.createLinearGradient(edge, 0, edge + Math.max(-32, Math.min(32, d.x - edge)), 0);
+      gradient.addColorStop(0, 'transparent'); gradient.addColorStop(1, color);
+      cx.strokeStyle = gradient;
+    } else cx.strokeStyle = color;
+    cx.lineWidth = Math.max(1.5, d.r * 0.9);
+    cx.beginPath(); cx.moveTo(d.xs, d.y); cx.lineTo(d.x, d.y); cx.stroke(); }
+  const loud = d => d.bs.some(b => loudB(b, any, lit(d)));
+  for (const d of visible.sort((a, b) => loud(a) - loud(b))) {      // yellow and green on top
+    const r = rates.get(d.key), p = r ? pulseOf(now - r.last) : 0;
+    const mk = loud(d), idle = mk || (d.user && hasF('person', d.bs[0].label)) ? 1 : idleFade(r ? now - r.last : IDLE_MS);
+    cx.globalAlpha = (lit(d) ? 1 : 0.18) * idle * d.alpha;
+    cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 7);
+    if (mk && !lit(d)) cx.globalAlpha = 0.6 * d.alpha;
+    const tint = d.bs.some(isMarked);      // the colour stays when a filter dims it; the ring, the name and the lift do not
+    if (d.user) { cx.fillStyle = tint ? markCol(d.key) : d.two ? C.two : C.user; cx.fill(); }
+    else { cx.fillStyle = C.bg; cx.fill(); cx.strokeStyle = tint ? markCol(d.key) : C.anon; cx.lineWidth = 1.4; if (d.deny > 0.5) cx.setLineDash([1.5, 2]); cx.stroke(); cx.setLineDash([]); }
+    if (p && lit(d)) { cx.globalAlpha = 0.6 * p * d.alpha; cx.strokeStyle = C.ink; cx.lineWidth = 1; cx.beginPath(); cx.arc(d.x, d.y, d.r + 1 + (reduce ? 0 : (1 - p) * 5), 0, 7); cx.stroke(); }
+    const b0 = d.bs[0];
+    if ((d.user && hasF('person', b0.label)) || (hover && (hover.person === b0.label || hover.net === d.key)) || hasF('net', d.key) || asked(d) || mk) {
+      cx.globalAlpha = d.alpha; cx.strokeStyle = mk ? markCol(d.key) : C.ink; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(d.x, d.y, d.r + 3, 0, 7); cx.stroke(); }
+  }
+  cx.globalAlpha = 1;
+  // names: whoever is hovered or followed first, then the busiest, wherever they fit
+  const boxes = [], names = [], free = bx => !boxes.some(o => bx[0] < o[0] + o[2] && o[0] < bx[0] + bx[2] && bx[1] < o[1] + o[3] && o[1] < bx[1] + bx[3]);
+  for (const d of visible) boxes.push([d.x - d.r, d.y - d.r, d.r * 2, d.r * 2]);
+  const name = d => d.bs[0].name ? `${d.bs[0].name} · ${d.bs[0].device}` : d.bs[0].label;
+  const rank = d => (hover && (hover.person === d.bs[0].label || hover.net === d.key || hover.sid === d.bs[0].sid)) || hasF('net', d.key) || (d.bs[0].sid && hasF('sess', String(d.bs[0].sid))) ? 0 : (d.user && hasF('person', d.bs[0].label)) || asked(d) || loud(d) ? 1 : 2;
+  const order = visible.filter(d => lit(d) || loud(d)).sort((a, b) => rank(a) - rank(b) || b.x - a.x);
+  for (const d of order) { if (rank(d) === 2 && (d.x - B.x0) / (B.x1 - B.x0) < 0.45) break;
+    const t = name(d) + (rank(d) < 2 || d.rpm >= 10 ? ` · ${Math.round(d.rpm)}/min` : '');
+    cx.font = `${rank(d) < 2 ? 600 : 400} 11px "Noto Sans",sans-serif`;
+    const room = Math.max(d.x - V.x0, V.x1 - d.x) + 10 - d.r;
+    const text = [t, name(d), d.bs[0].name, d.bs[0].label].find(v => v && cx.measureText(v).width <= room);
+    if (!text) continue;
+    const w = cx.measureText(text).width, right = d.x + d.r + 4 + w < V.x1 + 16;
+    const mine = boxes.findIndex(o => o[0] === d.x - d.r && o[1] === d.y - d.r), others = boxes.filter((_, i) => i !== mine);
+    // the picked and the followed are always named: they dodge other names (not dots), a row up or down, with a leader
+    const keen = rank(d) < 2, against = keen ? names : others, hit = bx => against.some(o => bx[0] < o[0] + o[2] && o[0] < bx[0] + bx[2] && bx[1] < o[1] + o[3] && o[1] < bx[1] + bx[3]);
+    let bx = null; for (const dy of keen ? [0, -14, 14, -28, 28, -42, 42] : [0]) { const c = right ? [d.x + d.r + 3, d.y - 7 + dy, w + 2, 13] : [d.x - d.r - 5 - w, d.y - 7 + dy, w + 2, 13]; if (c[1] >= V.y0 - 12 && c[1] + c[3] <= V.y1 + 12 && !hit(c)) { bx = c; break; } }
+    if (!bx) continue;
+    if (bx[1] !== d.y - 7) { cx.globalAlpha = 0.7 * d.alpha; cx.strokeStyle = C.mute; cx.lineWidth = 1; cx.setLineDash([]); cx.beginPath(); cx.moveTo(d.x + (right ? d.r : -d.r), d.y); cx.lineTo(right ? bx[0] : bx[0] + bx[2], bx[1] + 7); cx.stroke(); cx.globalAlpha = 1; }
+    cx.globalAlpha = d.alpha; boxes.push(bx); names.push(bx); label(text, bx[0] + 1, bx[1] + 11, cx.font, loud(d) ? markCol(d.key) : rank(d) < 2 ? C.ink : d.user ? C.user : C.anon); }
+  cx.restore();
+}
+function swarmAt(mx, my) { let best = null, bd = 1e9; for (const d of swarm.values()) { if (!d.alpha) continue; const dd = Math.hypot(mx - d.x, my - d.y); if (dd < d.r + 4 && dd < bd) { best = d; bd = dd; } } return best; }
+function dotAt(mx, my) {
+  if (!inView(mx, my)) return null;
+  let best = null, distance = Infinity;
+  for (const c of clusters.values()) for (const dot of c.dots) {
+    if (!inView(...dot.pt)) continue;
+    const d = Math.hypot(mx - dot.pt[0], my - dot.pt[1]);
+    if (d < Math.max(6, c.s * 0.45) && d < distance) { best = dot; distance = d; }
+  }
+  return best;
+}
+function providerAt(mx, my) {
+  if (inView(mx, my)) for (const c of clusters.values()) for (const g of c.groups)
+    if (Math.hypot(mx - g.x, my - g.y) < g.r) return g;
+}
+// ---------- the swarm: one dot per signed-in person, and one per network for requests not signed in ----------
+// Left to right is requests a minute, on a log scale. Up and down follows the latitude the person is coming from, so
+// strands from the globe stay mostly untangled. Dots push each other apart and drift; nobody is flagged.
+const swarm = new Map();
+const fX = d3.forceX(d => d.tx).strength(0.22), fY = d3.forceY(d => d.ty).strength(0.05);
+const sim = d3.forceSimulation().stop().alphaDecay(0).velocityDecay(0.45).force('x', fX).force('y', fY).force('c', d3.forceCollide(d => d.r + 1.3).iterations(2));
+const RLO = 0.3, RHI = 3000, swarmBox = () => { const g = gap(); return { x0: VR + g * 0.1, x1: VR + g * 0.88, y0: 40, y1: H - 34 }; };
+// Zooming the middle: what is seen stays the box above (V); the layout is done in a box sz times larger, offset by
+// (sox, soy) pixels. Only the full layout bounds constrain the simulation.
+let sz = 1, sox = 0, soy = 0, sdrag = null, swarmV = null;
+const swarmLayoutBox = V => ({ x0: V.x0 - sox, x1: V.x0 - sox + (V.x1 - V.x0) * sz, y0: V.y0 - soy, y1: V.y0 - soy + (V.y1 - V.y0) * sz });
+const inSwarm = (mx, my) => { const V = swarmBox(); return mx > V.x0 - 24 && mx < V.x1 + 24 && my > V.y0 - 24 && my < V.y1 + 24; };
+function setSwarmView(change) { const V = swarmBox(), B0 = swarmLayoutBox(V); change(V);
+  sz = Math.max(1, Math.min(12, sz)); sox = Math.max(0, Math.min((V.x1 - V.x0) * (sz - 1), sox)); soy = Math.max(0, Math.min((V.y1 - V.y0) * (sz - 1), soy));
+  const B1 = swarmLayoutBox(V), fx = (B1.x1 - B1.x0) / (B0.x1 - B0.x0), fy = (B1.y1 - B1.y0) / (B0.y1 - B0.y0);
+  for (const d of swarm.values()) { d.x = B1.x0 + (d.x - B0.x0) * fx; d.y = B1.y0 + (d.y - B0.y0) * fy; } }      // move at once, don't drift there
+function swarmZoomAt(mx, my, f) { setSwarmView(V => { const B0 = swarmLayoutBox(V), u = (mx - B0.x0) / (B0.x1 - B0.x0), v = (my - B0.y0) / (B0.y1 - B0.y0);
+  sz = Math.max(1, Math.min(12, sz * f)); sox = V.x0 - (mx - u * (V.x1 - V.x0) * sz); soy = V.y0 - (my - v * (V.y1 - V.y0) * sz); }); }
+// A dot's size is how fast it is downloading now, on a log scale: a page now and then is the smallest dot, a big file
+// a dot several times wider. Nothing decides what "big" is; it is just drawn bigger.
+const dotR = bps => 2.4 + Math.max(0, Math.log10(Math.max(bps, 1) / 3e4)) * 3;      // up to 30 kB/s 2.4 · 1 MB/s 7 · 30 MB/s 11.4
+const rateX = (rpm, B) => B.x0 + (B.x1 - B.x0) * Math.max(0, Math.min(1, Math.log10(Math.max(rpm, RLO) / RLO) / Math.log10(RHI / RLO)));
+function layoutSwarm(now) {
+  const V = swarmBox(), B = swarmLayoutBox(V), want = new Map(); swarmV = V;
+  for (const b of bundles) { let g = want.get(b.dk); if (!g) want.set(b.dk, g = { bs: [], n: 0, lat: 0 });
+    g.bs.push(b); for (const p of b.places.values()) { g.lat += p.src.lat * p.n; g.n += p.n; } if (b.gone && !g.n) { g.lat += b.lat; g.n += 1; } }
+  // north above south, but spaced by order rather than by degrees: most people are between 40 and 60 north
+  const order = [...want.entries()].sort((a, b) => b[1].lat / b[1].n - a[1].lat / a[1].n || (a[0] < b[0] ? -1 : 1));
+  order.forEach(([, g], i) => { g.ty = B.y0 + (B.y1 - B.y0) * (i + 0.5) / order.length; });
+  let changed = false;
+  for (const k of [...swarm.keys()]) if (!want.has(k)) { swarm.delete(k); changed = true; }
+  for (const [k, g] of want) { let d = swarm.get(k); const [f, sl] = perMin(k, now);
+    const tx = rateX(f, B), ty = g.ty;
+    if (!d) { swarm.set(k, d = { key: k, x: tx, y: ty + (Math.random() - 0.5) * 6 }); changed = true; }
+    Object.assign(d, { bs: g.bs, n: g.n, tx, ty, xs: rateX(sl, B), rpm: f, slow: sl, user: k[0] === 'u' || k[0] === 's', bps: perSec(k, now)[0], r: dotR(perSec(k, now)[0]),
+      two: g.bs.some(b => b.two), deny: g.bs.filter(b => b.kind === 'deny').reduce((a, b) => a + b.n, 0) / g.n }); }
+  if (changed) sim.nodes([...swarm.values()]);
+  fX.x(d => d.tx); fY.y(d => d.ty); sim.alpha(0.3); sim.tick();
+  // Fade only along cropped sides, easing in as the viewport leaves the full layout.
+  const left = V.x0 - Math.max(0, 24 - (V.x0 - B.x0)), right = V.x1 + Math.max(0, 24 - (B.x1 - V.x1));
+  const top = V.y0 - Math.max(0, 18 - (V.y0 - B.y0)), bottom = V.y1 + Math.max(0, 18 - (B.y1 - V.y1));
+  for (const d of swarm.values()) {
+    d.x = Math.max(B.x0 - 6, Math.min(B.x1 + 6, d.x));
+    d.y = Math.max(B.y0, Math.min(B.y1, d.y));
+    d.alpha = edgeFade(Math.min(d.x - left, right - d.x, d.y - top, bottom - d.y));
+  }
+  return B;
+}
+// Compute both viewport filters after layout. Feeding them back into the force
+// simulation would move the remaining dots and change the selection again.
+let swarmB = null;
+const mapSources = new Map();
+function mapAlpha(s) {
+  if (zoom === 1) return 1;
+  const alpha = mapSources.get(s.src);
+  if (!alpha || !s.who) return alpha || 0;
+  const dot = clusters.get(s.src.city)?.providers.get(s.net)?.get(s.who);
+  return dot ? alpha * globeFade(...dot.pt) : alpha;
+}
+function inViewport(s) {
+  if (!mapAlpha(s)) return false;
+  if (sz === 1) return true;
+  const d = swarm.get(swarmKey(s)) || (s.who && swarm.get('s:' + sidOf(s)));
+  return !!d?.alpha;
+}
+const visibleSession = s => show(s) && inViewport(s);
+function linkViews() {
+  mapSources.clear();
+  for (const src of SOURCES) {
+    const { z, alpha } = placePt(src);
+    if (z > 0 && alpha) mapSources.set(src, alpha);
+  }
+  for (const d of swarm.values()) {
+    if (!d.alpha || (zoom === 1 && sz === 1)) continue;
+    let alpha = 0;
+    for (const b of d.bs) for (const s of b.ss) alpha = Math.max(alpha, mapAlpha(s));
+    d.alpha *= alpha;
+  }
+}
+function drawBundles(now) {
+  swarmB = layoutSwarm(now);
+  computeClusters();
+  linkViews();
+  const any = hlF() || hover;
+  const ends = gutterEnds(), sh = selHosts(), fRows = fOf('row');
+  const lit = [], rest = [];
+  for (const b of bundles) (any && litB(b) ? lit : rest).push(b);
+  rest.sort((a, b) => a.two - b.two || isMarked(a) - isMarked(b)); lit.sort((a, b) => isMarked(a) - isMarked(b));   // yellow on top
+  twos = [];
+  cx.lineCap = 'round';
+  const strand = (pts, width, alpha, deny, on) => {
+    cx.globalAlpha = alpha; cx.lineWidth = width;
+    if (deny) { cx.setLineDash([0.1, 4 + width * 1.3]); cx.lineDashOffset = 0; }      // dots stay dots however wide
+    else if (on && !reduce) { cx.setLineDash(width > 4 ? [] : [8, 5]); cx.lineDashOffset = -(now / 1000) * 14; }      // a thick strand stays solid: fat dashes read as a fault
+    else cx.setLineDash([]);
+    cx.beginPath(); line(pts); cx.stroke();
+  };
+  for (const pass of [rest, lit]) for (const b of pass) {
+    const d = swarm.get(b.dk); if (!d?.alpha) continue; const dot = [d.x, d.y];
+    // a highlight or alert paints only the legs its matching requests took: the place they came from, and the rows they
+    // asked for. The rest of what that person or network does keeps its usual colour.
+    const on = any && pass === lit, L = any && !on ? null : legs.get(b.sk), NL = any && !on ? null : noteLegs.get(b.sk), col = b.two ? C.two : b.kind === 'user' ? C.user : C.anon;      // turned away at the door is grey: dotted, not red
+    // alpha from how recent and whether it is lit; width from the flow it carries, plus a pulse for a new request
+    const look = (f, on, mk) => { const age = now - f.last, fade = fadeOf(age), pulse = pulseOf(age);
+      const base = any ? (on ? 0.95 * (0.45 + 0.55 * fade) : mk ? 0.3 : 0.04) : mk || b.two ? 0.95 * Math.max(0.6, fade) : (b.kind === 'user' ? 0.55 : 0.4) * fade;
+      return [flowW(f) * (on ? 1.2 : 1) + (b.two || mk ? 0.8 : 0) + 2.2 * pulse, d.alpha * Math.min(1, base + (any && !on ? 0.25 : 0.85) * pulse)]; };
+    if (b.two) twos.push({ b, on });
+    const lead = [dot[0] + Math.min(40, (RX0 - dot[0]) * 0.3), dot[1]];
+    const groups = [{ ss: zoom === 1 ? b.ss : b.ss.filter(mapAlpha), o: 0 }];
+    const rows = ends.get(b.ek) || [];
+    for (const g of groups) { const ids = g.ss.map(sidOf), o = g.o;
+      // from where they are to their dot
+      for (const p of b.places.values()) { const here = g.ss.filter(x => p.ss.includes(x)); if (!here.length) continue;
+        const { x, y, alpha } = placePt(p.src); if (!alpha) continue;
+        const c = b.kind === 'user' && clusters.get(p.src.city), ex = placeExit(y);
+        const onP = on && (!sh || [...p.apps].some(id => sh.has(id))), wy = !!L && L.places.has(p.src.city), mk = wy || (!!NL && NL.places.has(p.src.city));
+        for (const [net, members] of c ? d3.group(here, s => s.net) : [[null, here]]) {
+          const pt = c ? c.providers.get(net).get(b.label).pt : [x, y];
+          const [w, a] = look(flowSum(members.map(x => sidOf(x) + '|*'), now), onP, mk);
+          cx.strokeStyle = wy ? C.mark : mk ? C.note : col;
+          strand([pt, ex, [dot[0] - Math.min(50, (dot[0] - ex[0]) * 0.4), dot[1] + o], [dot[0], dot[1] + o]], w, a * alpha * (c ? globeFade(...pt) : 1), b.kind === 'deny', onP);
+        }
+      }
+      // from their dot into the gutter, beside each row shown for something they asked: the host while it is closed,
+      // the paths under it once it is open. A row scrolled out of view takes its strands to the top or bottom edge.
+      for (const r of rows) {
+        const f = flowSum(ids.map(id => id + '|' + r.n.id), now); if (!f.last || now - f.last > IDLE_MS) continue;      // nothing down this row from these sessions lately
+        const onR = on && (!fRows.length || fRows.some(id => related(r.n.id, id))), wy = !!L && L.rows.has(r.n.id), mk = wy || (!!NL && NL.rows.has(r.n.id));
+        const [w, a] = look(f, onR, mk);
+        cx.strokeStyle = wy ? C.mark : mk ? C.note : col;
+        const y = r.y + o * 0.35, end = b.kind === 'deny' ? [RX0 - 16, y] : [RX0 - 2, y];
+        strand([[dot[0], dot[1] + o], [lead[0], dot[1] + o], [RX0 - 70, y], end], w, r.off ? a * 0.35 : a, b.kind === 'deny', onR);
+        if (b.kind === 'deny' && (!any || onR) && !r.off) { const [x] = end; cx.setLineDash([]); cx.lineWidth = 1.4; cx.globalAlpha = d.alpha * (any ? 1 : 0.6); cx.beginPath(); cx.moveTo(x - 4, y - 4); cx.lineTo(x + 4, y + 4); cx.moveTo(x + 4, y - 4); cx.lineTo(x - 4, y + 4); cx.stroke(); }
+      }
+    }
+  }
+  cx.setLineDash([]); cx.globalAlpha = 1;
+  cx.save(); cx.beginPath(); cx.rect(0, 0, VR, H); cx.clip();
+  for (const t of twos) { if (any && !t.on) continue; const ps = [...t.b.places.values()].filter(p => p.ss.some(mapAlpha));
+    cx.strokeStyle = C.two; cx.lineWidth = 2; cx.setLineDash([6, 4]); cx.lineDashOffset = reduce ? 0 : -(now / 1000) * 10;
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) if (km(ps[i].src, ps[j].src) > FAR_KM) surfaceArc(ps[i], ps[j]); }
+  cx.restore(); cx.setLineDash([]);
+  drawSwarm(any, now);
+  // places: one dot per city with live sessions, sized by how many
+  const per = new Map(); for (const s of sessions) if (visibleSession(s)) per.set(s.src.city, (per.get(s.src.city) || 0) + 1);
+  cx.save(); cx.beginPath(); cx.rect(0, 0, VR, H); cx.clip();
+  for (const src of SOURCES) { const n = per.get(src.city); if (!n) continue; const { x, y, z, alpha: o } = placePt(src);
+    if (!o) continue;
+    const r = 2 + Math.sqrt(n) * 0.45, h = hover && hover.place === src.city;
+    cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fillStyle = C.bg; cx.globalAlpha = 0.6 * o; cx.fill(); cx.globalAlpha = o;
+    cx.strokeStyle = h ? C.ink : C.mute; cx.lineWidth = h ? 2 : 1; cx.stroke();
+    // zoomed in, a place says what it is: geoip gives a city and no closer, so this is all there is to see
+    if (zoom >= 1.8 && z > 0 && !clusters.has(src.city)) label(`${src.city} · ${n}`, x + r + 5, y + 4, '11px "Noto Sans",sans-serif', h ? C.ink : C.mute); }
+  cx.restore();
+  drawClusters(any);
+}
+
+// ---------- the tree on the right: container › host › the URL's own path, one segment per level ----------
+// No rules about what a path means: a row is a container, a host, or one segment of a path, like a file tree. Each
+// opens into what was asked for under it. A row keeps the place it first got (new ones join the end of their parent,
+// so nothing jumps), and stays, quiet, after its traffic stops. The gutter on the left holds the request count, the
+// way code holds line numbers, and strands arrive at its edge. Any row at any depth can be selected.
+const tree = new Map(), roots = [], open = new Set();
+const blankSt = () => ({ blk: 0, bytes: 0, n: 0, deny: 0, anon: 0, people: new Set(), keys: new Set(), methods: new Map(), params: new Map(), last: 0 });
+function node(id, parent, kind, label, sub, host) {
+  if (tree.has(id)) return tree.get(id);
+  const n = { id, parent, depth: parent ? tree.get(parent).depth + 1 : 0, kind, label, sub: sub || '', host: host || (parent && tree.get(parent).host) || null, kids: [], st: blankSt() };
+  tree.set(id, n); return n;
+}
+for (const c of SITE.children) { const apps = (c.children || [c]).filter(a => a.host); if (!apps.length) continue;
+  const parent = c.children ? 'c:' + c.id : null;
+  if (parent) { node(parent, null, 'container', c.label); roots.push(parent); open.add(parent); }
+  for (const a of apps) { node('h:' + a.id, parent, 'host', serviceHost(a), a.label, a.id); parent ? tree.get(parent).kids.push('h:' + a.id) : roots.push('h:' + a.id); } }
+node('h:unknown', null, 'host', 'no such host', 'names asked for that nothing here serves', 'unknown'); roots.push('h:unknown');
+// Query strings. Parameter names are shown as they are. A value is hidden when its name says it is a secret (with its
+// fingerprint still shown), shown only as a fingerprint when it is long and random-looking (so one token used in many places still reads as one), and shown
+// as it is otherwise, decoded, with control characters escaped and the length capped. The gateway would do the same
+// before writing its log, with a keyed hash (a per-site key) for the fingerprint, so a secret is never stored at all.
+const SECRET_KEY = /token|code|pass|secret|sig|key|session|auth|cookie/i;
+const entropy = v => { const m = new Map(); for (const c of v) m.set(c, (m.get(c) || 0) + 1); let h = 0; for (const k of m.values()) { const p = k / v.length; h -= p * Math.log2(p); } return h; };
+const fp = v => (Math.floor(hash('netwatch-site-key|' + v) * 0xffff)).toString(16).padStart(4, '0');
+function showVal(k, v) {
+  let d = v; try { d = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) {}
+  if (SECRET_KEY.test(k)) return d ? `‹hidden · ${fp(d)}›` : '‹empty›';      // never shown, but the same secret reads the same everywhere
+  if (d.length >= 20 && entropy(d) > 3.5 && !/[\s/]/.test(d)) return `‹${d.length} chars · ${fp(d)}›`;
+  d = d.replace(/[\u0000-\u001f\u007f]/g, c => '\\x' + c.charCodeAt(0).toString(16).padStart(2, '0'));
+  return d.length > 60 ? d.slice(0, 59) + '…' : d;
+}
+const queryOf = e => { const q = e.path.split(' ').pop().split('?')[1]; if (!q) return []; return q.split('&').filter(Boolean).map(x => { const i = x.indexOf('='); return i < 0 ? [x, ''] : [x.slice(0, i), x.slice(i + 1)]; }); };
+const maskedPath = e => { const [m, ...rest] = e.path.includes(' ') ? e.path.split(' ') : ['', e.path], full = rest.join(' '), base = full.split('?')[0], q = queryOf(e);
+  return (m ? m + ' ' : '') + base + (q.length ? '?' + q.map(([k, v]) => k + (v ? '=' + showVal(k, v) : '')).join('&') : ''); };
+// Standing rules ("watches"): a regular expression over each request as the gateway sees it, host/path?query, before
+// any masking. A highlight rule paints whoever asks yellow, for as long as their session lasts; a hide rule leaves them
+// out of everything. They stay until someone takes them away. Kept in this browser; a real site would keep them with
+// the gateway, matched with a linear-time engine (RE2) so a rule can't be made to hang it.
+const WATCH_KEY = 'netwatch.watchRules';
+// How long a match is held is the rule's own: until a guard dismisses it, a fixed time after the last matching
+// request, or while that person's or network's sessions last.
+const KEEPS = [['dismiss', 'until dismissed'], ['1', 'for 1 min'], ['5', 'for 5 min'], ['15', 'for 15 min'], ['60', 'for 1 hour'], ['session', 'while the session lasts']];
+const keepOf = w => w.keep || (w.act === 'alert' ? 'dismiss' : 'session');
+const whoOk = (w, e) => !w.who || w.who === 'any' || (w.who === 'in') === !!e.s.who;      // anyone, only signed in, or only not signed in
+const keepText = w => (KEEPS.find(k => k[0] === keepOf(w)) || KEEPS[0])[1];
+// a fresh browser starts with one rule: crawlers and scanners read robots.txt first, so asking for it is worth a look
+const DEFAULT_WATCHES = [{ id: 'w-robots', re: '^[^/]+/robots\\.txt(\\?|$)', act: 'alert', keep: '1', on: true, label: 'robots.txt', at: null }];
+DEFAULT_WATCHES.push({ id: 'w-signin', re: '^' + byId.accounts.host + '\\.[^/]+/login$', act: 'note', keep: '1', who: 'in', on: true, label: 'fresh sign-in', at: null });
+let watches = DEFAULT_WATCHES.map(w => ({ ...w })); try { const saved = localStorage.getItem(WATCH_KEY); if (saved !== null) watches = JSON.parse(saved); } catch (e) {}
+// Update only the old built-in expression, preserving edits and dismissals.
+for (const w of watches) if (w.id === 'w-signin' && w.re === '^accounts\\.[^/]+/login$') w.re = DEFAULT_WATCHES.find(d => d.id === w.id).re;
+// a default added after a browser saved its rules arrives once; deleting it afterwards is remembered
+{ let seen = []; try { seen = JSON.parse(localStorage.getItem('netwatch.defaultsSeen') || 'null'); } catch (e) {}
+  if (!seen) seen = localStorage.getItem(WATCH_KEY) !== null ? ['w-robots'] : [];
+  for (const d of DEFAULT_WATCHES) if (!seen.includes(d.id)) { if (!watches.some(w => w.id === d.id)) watches.push({ ...d }); seen.push(d.id); }
+  try { localStorage.setItem('netwatch.defaultsSeen', JSON.stringify(seen)); } catch (e) {} }
+const compileWatch = w => { try { w.rx = new RegExp(w.re); w.bad = false; } catch (e) { w.rx = null; w.bad = true; } return w; };
+watches.forEach(compileWatch);
+const saveWatches = () => { try { localStorage.setItem(WATCH_KEY, JSON.stringify(watches.map(({ id, re, act, keep, who, on, label, at }) => ({ id, re, act, keep, who, on, label, at })))); } catch (e) {} };
+const requestHost = e => e.host || serviceHost(e.svc);
+const reqText = e => requestHost(e) + (e.path.includes(' ') ? e.path.split(' ').pop() : e.path);
+// held: person or network -> what the rules have caught of it, rule by rule. marks, hidden and alerts are read off it
+// after every scan, so a match ends the same way whatever the rule does: dismissed, timed out or session over.
+const held = new Map(), dismissed = new Map();   // key -> entry; 'key|rule' -> when that rule's match was dismissed
+let marks = new Map(), hidden = new Map(), alerts = new Map(), legs = new Map(), notes = new Map(), noteLegs = new Map();   // notes: the green, informational kind   // legs: key -> rows and places a yellow match came through
+const counted = new WeakMap();                   // request -> rules it has already been counted for
+let scannedTo = 0;
+const sampleOf = e => requestHost(e) + maskedPath({ path: e.path.includes(' ') ? e.path.split(' ').pop() : e.path });
+function hit(e, w) { const k = swarmKey(e.s); if (e.t <= (dismissed.get(k + '|' + w.id) || 0)) return;
+  let c = counted.get(e); if (c && c.has(w.id)) return; (c || counted.set(e, c = new Set()) && c).add(w.id);
+  let h = held.get(k); if (!h) held.set(k, h = { key: k, label: e.s.who || anonLabel(e.s), user: !!e.s.who, net: e.s.net, src: e.s.src, by: new Map() });
+  let r = h.by.get(w.id); if (!r) h.by.set(w.id, r = { first: e.t, last: 0, n: 0, sample: '', rows: new Set(), places: new Set() });
+  r.n++; for (const id of chainOf(e)) r.rows.add(id); r.places.add(e.s.src.city); if (e.t < r.first) r.first = e.t; if (e.t > r.last) { r.last = e.t; r.sample = sampleOf(e); } }
+// when a held match lets go by itself, or null if only a dismissal ends it
+function endsAt(w, r, live, k) { const keep = keepOf(w); return keep === 'dismiss' ? null : keep === 'session' ? (live.has(k) ? null : 0) : r.last + keep * 60000; }
+function scanWatches(mode) {
+  if (mode === 'reset') { held.clear(); dismissed.clear(); saveHeld(true); }
+  if (mode) scannedTo = 0;
+  const now = Date.now(); let newest = scannedTo;
+  for (const e of events) { if (e.t > now) continue; if (e.t <= scannedTo) break; if (e.t > newest) newest = e.t;
+    if (!watches.length) continue; const txt = reqText(e);
+    for (const w of watches) if (w.on && w.rx && whoOk(w, e) && w.rx.test(txt)) hit(e, w); }
+  scannedTo = newest;
+  const live = new Set(sessions.map(swarmKey)), byId = new Map(watches.map(w => [w.id, w]));
+  marks = new Map(); hidden = new Map(); alerts = new Map(); legs = new Map(); notes = new Map(); noteLegs = new Map();
+  for (const [k, h] of [...held]) {
+    for (const [id, r] of [...h.by]) { const w = byId.get(id), end = w && w.on && !w.bad ? endsAt(w, r, live, k) : 0;
+      if (end !== null && end <= now) { h.by.delete(id); continue; }
+      const m = w.act === 'hide' ? hidden : w.act === 'alert' ? alerts : w.act === 'note' ? notes : marks;
+      if (m !== hidden) { const lm = m === notes ? noteLegs : legs, L = lm.get(k) || lm.set(k, { rows: new Set(), places: new Set() }).get(k); r.rows.forEach(x => L.rows.add(x)); r.places.forEach(x => L.places.add(x)); }
+      if (m === alerts) { let a = alerts.get(k); if (!a) alerts.set(k, a = { key: k, label: h.label, user: h.user, net: h.net, src: h.src, first: Infinity, last: 0, n: 0, rules: new Set(), sample: '', ends: null });
+        a.rules.add(id); a.n += r.n; a.first = Math.min(a.first, r.first); if (r.last > a.last) { a.last = r.last; a.sample = r.sample; }
+        if (end !== null) a.ends = Math.max(a.ends || 0, end); else a.forever = true; }
+      else (m.get(k) || m.set(k, new Set()).get(k)).add(id); }
+    if (!h.by.size) held.delete(k); }
+  for (const a of alerts.values()) if (a.forever) a.ends = null;
+}
+// Dismissal covers what was already seen: a match after it is caught again. With no rule list, everything the dot
+// shows (alerts and highlights) goes; hides are cleared from the Rules tab, since a hidden dot can't be right-clicked.
+// requests are made up to a second ahead of the clock, so a dismissal covers everything already made, not only what was shown
+function dismissHeld(k, ids) { const h = held.get(k); if (!h) return; const now = Math.max(Date.now(), events.length ? events[0].t : 0);
+  for (const [id, r] of [...h.by]) { const w = watches.find(x => x.id === id); if (ids ? !ids.includes(id) : w && w.act === 'hide') continue;
+    dismissed.set(k + '|' + id, Math.max(r.last, now)); h.by.delete(id); }
+  if (!h.by.size) held.delete(k); }
+// What the rules hold, and what has been dismissed, survive a reload: an alert held until dismissed stays until it is.
+// People and networks are stored by name, and found again in the new page's simulation by city and AS number.
+const HELD_KEY = 'netwatch.held'; let heldSaved = 0;
+function saveHeld(force) { const now = Date.now(); if (!force && now - heldSaved < 2000) return; heldSaved = now;
+  try { localStorage.setItem(HELD_KEY, JSON.stringify({ held: [...held.values()].map(h => ({ key: h.key, label: h.label, user: h.user, asn: h.net.asn, city: h.src.city,
+    by: [...h.by].map(([id, r]) => [id, { first: r.first, last: r.last, n: r.n, sample: r.sample, rows: [...r.rows], places: [...r.places] }]) })), dismissed: [...dismissed] })); } catch (e) {} }
+function loadHeld() { let d; try { d = JSON.parse(localStorage.getItem(HELD_KEY) || 'null'); } catch (e) {} if (!d) return;
+  for (const [k, t] of d.dismissed || []) dismissed.set(k, t);
+  for (const h of d.held || []) { const net = NETWORKS.find(n => n.asn === h.asn), src = [...SOURCES, SCANNER].find(x => x.city === h.city); if (!net || !src) continue;
+    held.set(h.key, { key: h.key, label: h.label, user: h.user, net, src, by: new Map(h.by.map(([id, r]) => [id, { ...r, rows: new Set(r.rows), places: new Set(r.places) }])) }); } }
+function heldChanged() { saveHeld(true); scanWatches(); alertSig = ''; renderAlerts(); renderRules(); filtersChanged(); }
+const alertIds = () => watches.filter(w => w.act === 'alert').map(w => w.id);
+const isHidden = s => hidden.has(swarmKey(s)), isWarn = k => marks.has(k) || alerts.has(k), isMarked = b => isWarn(b.sk) || notes.has(b.sk);
+const markCol = k => isWarn(k) ? C.mark : C.note;      // yellow wins over green
+// Colour is for the view as a whole: while a filter is set, whatever is outside it steps back with everything else -
+// alerts, highlights and notices alike. Still coloured, so it stands out from the rest; the Alerts tab keeps the count.
+const loudB = (b, any, on) => isMarked(b) && (!any || on);
+const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// the expression a row stands for: its host and path, and anything below it
+function rowRegex(n) {
+  if (n.kind === 'container') return '^(' + n.kids.map(k => reEsc(tree.get(k).label)).join('|') + ')/';
+  if (n.id === 'h:unknown') return '^(?!(' + PUBLIC.map(a => reEsc(serviceHost(a))).join('|') + ')/)';
+  if (n.kind === 'host') return '^' + reEsc(n.label) + '/';
+  if (n.kind === 'query') { const parent = tree.get(n.parent), [k, v] = n.label.slice(1).split(/=(.*)/s);
+    return rowRegex(parent).replace(/\(\/\|\\\?\|\$\)$/, '') + '\\?(.*&)?' + reEsc(k) + '=' + (v && v[0] !== '‹' ? reEsc(v) + '(&|$)' : ''); }
+  return '^' + reEsc(fullName(n)) + '(/|\\?|$)';
+}
+// Saved rules: at this row (and everything under it), list this parameter's values as one more level of the tree.
+const RULES_KEY = 'netwatch.queryRules';
+let rules = []; try { rules = JSON.parse(localStorage.getItem(RULES_KEY) || '[]'); } catch (e) {}
+const saveRules = () => { try { localStorage.setItem(RULES_KEY, JSON.stringify(rules)); } catch (e) {} };
+const segsOf = e => e.svc === UNKNOWN ? [e.host] : e.path.split(' ').pop().split('?')[0].split('/').filter(Boolean);
+const methodOf = e => e.svc === UNKNOWN ? '' : e.path.includes(' ') ? e.path.split(' ')[0] : 'GET';
+// What each request sent back to whoever asked: the download. A file is the same size every time it is fetched (its
+// size comes from its name); a page, an API answer or a refusal varies a little. An upload (PUT) downloads almost
+// nothing. A chunk of a big video is one ranged GET of a few megabytes.
+const between = (lo, hi, u) => lo * Math.pow(hi / lo, u);          // log-uniform: most files small, a few big
+const FILE_SIZES = [[/\.(mp4|mkv|mov)$/, 2e6, 6e6], [/\.(tif|tiff)$/, 8e7, 4e8], [/\.zip$/, 5e7, 6e8], [/\.(jpg|jpeg|heic|png)$/, 1.5e6, 6e6], [/\.pdf$/, 3e5, 8e6],
+  [/\.(odt|ods|docx|xlsx)$/, 3e4, 2e6], [/\.(kml|csv)$/, 2e4, 5e5], [/\.(md|txt)$/, 500, 8e4]];
+function bytesOf(e) {
+  if (e.bytes != null) return e.bytes;
+  const m = methodOf(e), raw = e.path.includes(' ') ? e.path.split(' ').pop() : e.path, path = raw.split('?')[0], u = Math.random();
+  let b;
+  if (!e.s.ok) b = between(200, 1500, u);
+  else if (e.blocked) b = between(2500, 3500, u);         // the "Access blocked" page
+  else if (m === 'PUT' || m === 'POST') b = between(200, 1200, u);
+  else if (m === 'PROPFIND') b = between(2e3, 2e4, u);
+  else if (e.s.device === 'sync client' && u < 0.9) b = between(200, 400, u);        // a sync client mostly hears "not modified"
+  else if (e.s.device === 'sync client' && /\.(zip|tif|tiff)$/.test(path) && Math.random() < 0.8) b = between(200, 400, u);   // and a big file changes seldom
+  else if (/\/remote\.php\/dav\/files\//.test(path) || /\/s\/[^/]+\/download/.test(path)) {
+    const name = path.includes('/download') ? (raw.match(/files=([^&]+)/) || [, ''])[1] : path, f = FILE_SIZES.find(([re]) => re.test(name));
+    b = f ? between(f[1], f[2], hash(name)) : between(1e4, 5e5, hash(name)); }
+  else if (/\/core\/preview/.test(path)) b = between(1.5e4, 9e4, u);
+  else if (/\/Videos\/stream/.test(path)) b = between(2e6, 6e6, u);
+  else if (/cool\.html/.test(path)) b = between(1e6, 3e6, u);
+  else if (/robots\.txt$/.test(path)) b = between(80, 400, u);
+  else if (/\/(api|ocs|_matrix)\//.test(path) || /\.json$/.test(path) || /\/cool\/ws/.test(path)) b = between(800, 4e4, u);
+  else b = between(2e4, 6e5, u);                                 // a page
+  return e.bytes = Math.round(b);
+}
+const fmtB = b => b < 1e3 ? Math.round(b) + ' B' : b < 1e6 ? (b / 1e3).toFixed(b < 1e4 ? 1 : 0) + ' kB' : b < 1e9 ? (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + ' MB' : (b / 1e9).toFixed(1) + ' GB';
+const fmtRate = b => fmtB(b) + '/s';
+// the rows an event counts toward, outermost first
+function chainOf(e) {
+  const h = 'h:' + e.svc.id, hn = tree.get(h), out = hn && hn.parent ? [hn.parent, h] : [h];
+  let id = h; for (const sg of segsOf(e)) { id += '/' + sg; out.push(id); }
+  if (rules.length) { const q = queryOf(e);
+    if (q.length) for (const k of [...new Set(rules.filter(r => out.includes(r.at)).map(r => r.key))].sort()) { const hit = q.find(([n]) => n === k);
+      if (hit) { id += '?' + k + '=' + showVal(k, hit[1]); out.push(id); } } }
+  return out;
+}
+const under = (id, anc) => { for (let x = id; x; x = tree.get(x) && tree.get(x).parent) if (x === anc) return true; return false; };
+const related = (a, b) => under(a, b) || under(b, a);
+const selHosts = () => { const ids = fOf('row'); if (!ids.length) return null; const out = new Set();
+  for (const id of ids) { const n = tree.get(id); if (!n) continue; if (n.host) out.add(n.host); else n.kids.forEach(k => out.add(tree.get(k).host)); } return out; };
+function treeStats() {
+  for (const n of tree.values()) n.st = blankSt();
+  const now = Date.now(), born = new Map();      // parent -> rows first seen in this pass; they join sorted
+  for (const e of events) { if (e.t > now) continue; if (now - e.t > RECENT_MS) break; if (!eShow(e)) continue;
+    const chain = chainOf(e), k = bkey(e.s), m = methodOf(e), qs = queryOf(e);
+    for (let i = 0; i < chain.length; i++) { const id = chain[i];
+      if (!tree.has(id)) { const rest = id.slice(chain[i - 1].length); node(id, chain[i - 1], rest[0] === '?' ? 'query' : 'seg', rest[0] === '/' ? rest.slice(1) : rest); (born.get(chain[i - 1]) || born.set(chain[i - 1], []).get(chain[i - 1])).push(id); }
+      const st = tree.get(id).st;
+      st.n++; st.bytes += bytesOf(e); if (!e.s.ok) st.deny++; else if (e.blocked) { st.blk++; if (e.s.who) st.blkU = (st.blkU || 0) + 1; } if (!e.s.who) st.anon++; else st.people.add(e.s.who); st.keys.add(k);
+      if (m) st.methods.set(m, (st.methods.get(m) || 0) + 1); if (e.t > st.last) st.last = e.t;
+      for (const [qk] of qs) st.params.set(qk, (st.params.get(qk) || 0) + 1); } }
+  for (const [p, ids] of born) tree.get(p).kids.push(...ids.sort());
+}
+let shown = [];
+function visibleRows() { const out = [], walk = id => { const n = tree.get(id); out.push(n); if (open.has(id)) n.kids.forEach(walk); }; roots.forEach(walk); return out; }
+const fullName = n => n.kind === 'seg' || n.kind === 'query' ? tree.get('h:' + n.host).label + '/' + n.id.slice(('h:' + n.host).length + 1) : n.label;
+// the biggest thing a person or network fetched in the last minute, with its size
+// the URL a person or network took the most from in the last minute, adding up every request for it (a big file comes
+// as many ranged requests for one URL)
+function biggestOf(k) { const now = Date.now(), per = new Map();
+  for (const e of events) { if (e.t > now) continue; if (now - e.t > 60000) break; if (swarmKey(e.s) !== k || !inViewport(e.s)) continue;
+    const u = maskedPath(e).split('?')[0]; per.set(u, (per.get(u) || 0) + bytesOf(e)); }
+  let best = null; for (const [u, b] of per) if (!best || b > best.b) best = { u, b };
+  return best && best.b > 1e5 ? `${fmtB(best.b)}, ${best.u.split('/').filter(Boolean).pop() || '/'}` : ''; }
+const whoText = st => { const ppl = [...st.people], nets = [...st.keys].filter(k => !k.startsWith('u:'));
+  return [st.bytes >= 1e3 ? fmtB(st.bytes) : '', ppl.length ? (ppl.length <= 2 ? ppl.join(', ') : `${ppl.length} people`) : '', nets.length ? (nets.length === 1 ? netName.get(nets[0]) || 'not signed in' : `${nets.length} networks`) : ''].filter(Boolean).join(' · '); };
+function renderTree() {
+  shown = visibleRows();
+  const rows = hover && hover.node ? [hover.node] : fOf('row'), ppl = fOf('person'), nets = fOf('net').map(k => k.slice(2)), rootMax = d3.max(roots, id => tree.get(id).st.n) || 1;
+  d3.select(treeEl).selectAll('div.r').data(shown, n => n.id).join(enter => enter.append('div').attr('class', 'r').attr('role', 'treeitem')
+      .html('<span class="g"></span><span class="nm"><span class="tw"></span><span class="lb"></span><span class="sb"></span></span><span class="bar"><i class="u"></i><i class="a"></i><i class="d"></i></span><span class="wh"></span>'))
+    .order().each(function (n) { const st = n.st, el = this; n.el = el;
+      el.dataset.id = n.id; el.className = `r ${n.kind}` + (hasF('row', n.id) ? ' sel' : '') + (st.n ? '' : ' quiet') +
+        ((rows.length && !rows.some(id => related(n.id, id))) || ((ppl.length || nets.length) && !ppl.some(p => st.people.has(p)) && ![...st.keys].some(k => k[0] !== 'u' && nets.includes(k.slice(2)))) ? ' dim' : '');
+      if (n.kids.length && n.kind !== 'container') el.setAttribute('aria-expanded', open.has(n.id)); else el.removeAttribute('aria-expanded');
+      el.children[0].textContent = st.n || '';
+      const nm = el.children[1]; nm.style.paddingLeft = (4 + n.depth * 14) + 'px';
+      nm.children[0].textContent = n.kids.length && n.kind !== 'container' ? (open.has(n.id) ? '▾' : '▸') : '';
+      nm.children[1].textContent = n.kind === 'seg' && n.kids.length ? n.label + '/' : n.label;
+      const own = [...rules.filter(r => r.at === n.id).map(r => '?' + r.key), ...watches.filter(w => w.at === n.id).map(w => w.act === 'hide' ? '⊘ hidden' : w.act === 'alert' ? '⚑ alert' : w.act === 'note' ? '● noticed' : '★ highlighted'), ...blocks.filter(b => b.at === n.id).map(() => '⛔ blocked')].join(' ');
+      nm.children[2].textContent = [n.sub, own].filter(Boolean).join(' · ');
+      // the bar: a share of its parent (or of the busiest top row): signed in, then let in without signing in, then turned away
+      const of = n.parent ? tree.get(n.parent).st.n || 1 : rootMax, bar = el.children[2].children;
+      const blkU = st.blkU || 0;      // blocked requests are drawn with the turned away, whoever made them
+      bar[0].style.width = (100 * (st.n - st.anon - blkU) / of) + '%'; bar[1].style.width = (100 * (st.anon - st.deny - (st.blk - blkU)) / of) + '%'; bar[2].style.width = (100 * (st.deny + st.blk) / of) + '%';
+      el.children[3].textContent = whoText(st); });
+}
+// where each shown row sits on the stage, for strands and gutter marks; rows out of view are held at the edge
+function rowYs() {
+  const top = treeEl.scrollTop, out = [];
+  for (const n of shown) { if (!n.el) continue; const y = n.el.offsetTop - top + 10, off = y < 4 || y > H - 4; out.push({ n, y: Math.max(4, Math.min(H - 4, y)), off }); }
+  return out;
+}
+// bundle key -> the rows its strands end at: every shown row that is not open, for what that bundle asked under it
+function gutterEnds() {
+  const m = new Map();
+  for (const r of rowYs()) { if (open.has(r.n.id) && r.n.kids.length) continue;
+    for (const k of r.n.st.keys) (m.get(k) || m.set(k, []).get(k)).push(r); }
+  return m;
+}
+function drawGutter(now) {
+  for (const r of rowYs()) { if (r.off || !r.n.st.n) continue; const p = pulseOf(now - r.n.st.last), f = fadeOf(now - r.n.st.last);
+    cx.fillStyle = r.n.st.people.size ? C.user : C.anon; cx.globalAlpha = Math.min(1, 0.25 + 0.6 * f + p);
+    cx.beginPath(); cx.arc(RX0 - 1, r.y, 2 + (reduce ? 0 : 2.5 * p), 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+}
+function toggleOpen(id) { const n = tree.get(id); if (!n || !n.kids.length || n.kind === 'container') return;   // hosts are always in view
+  if (open.has(id)) open.delete(id); else { open.add(id); let k = n; while (k.kids.length === 1) { k = tree.get(k.kids[0]); open.add(k.id); } }   // a path with one way down opens all the way
+  renderTree(); }
+treeEl.addEventListener('click', ev => { const row = ev.target.closest('.r'); if (!row) return; const id = row.dataset.id;
+  if (ev.target.closest('.tw')) { toggleOpen(id); return; }
+  if (ev.detail > 1) return;      // the second click of a double-click opens; it does not select again
+  const n = tree.get(id);
+  clickF('row', id, rowLabel(n), ev, shown.map(r => ({ v: r.id, label: rowLabel(r) }))); });
+// Right-click a row: what a click would do, and which query parameters to list under it. A ticked parameter is a saved
+// rule: from then on its values are one more level of the tree, under this row and everything below it.
+const menu = document.getElementById('menu');
+function closeMenu() { menu.style.display = 'none'; menu.innerHTML = ''; }
+function openMenu(n, x, y) {
+  const params = [...n.st.params].sort((a, b) => b[1] - a[1]), inherited = r => r.at !== n.id && under(n.id, r.at);
+  const item = (act, text, extra) => `<button role="menuitem" data-act="${act}"${extra || ''}>${text}</button>`;
+  menu.innerHTML = item('only', hasF('row', n.id) && F.length === 1 ? 'Clear this filter' : 'Filter by this') + item('add', hasF('row', n.id) ? 'Take off the filters' : 'Add to the filters') +
+    (n.kids.length && n.kind !== 'container' ? item('open', open.has(n.id) ? 'Close' : 'Open') : '') + '<hr>' +
+    item('watch-mark', watches.some(w => w.at === n.id && w.act === 'mark') ? 'Stop highlighting who asks for this' : '<span style="color:var(--alert-caution-color)">★</span> Highlight who asks for this, from now on') +
+    item('watch-note', watches.some(w => w.at === n.id && w.act === 'note') ? 'Stop noticing who asks for this' : '<span style="color:var(--alert-success-color)">●</span> Notice who asks for this, in green') +
+    item('watch-alert', watches.some(w => w.at === n.id && w.act === 'alert') ? 'Stop alerting on this' : '<span style="color:var(--alert-caution-color)">⚑</span> Alert when anyone asks for this') +
+    item('watch-hide', watches.some(w => w.at === n.id && w.act === 'hide') ? 'Stop hiding who asks for this' : '⊘ Hide who asks for this, from now on') + '<hr>' +
+    (n.kind !== 'container' && n.host !== 'unknown' ? '<div class="h">Emergency</div>' + (blocks.some(b => b.at === n.id) ? item('unblock', 'Unblock this') : item('block', '<span style="color:var(--alert-alarm-color)">⛔</span> Block access to this')) +
+      item('block-preview', 'Preview the blocked page') + '<hr>' : '') +
+    (n.kind === 'container' ? '<div class="h">Query parameters are listed per host or path</div>' :
+    `<div class="h">List a query parameter under ${esc(n.kind === 'host' ? n.label : '/' + n.label)}</div>` +
+    (params.length ? params.map(([k, c]) => { const r = rules.find(x => x.key === k && (x.at === n.id || inherited(x)));
+      return item('rule', `<span>${r ? '✓' : ' '}</span><span class="k">${esc(k)}</span><span class="c">${r && r.at !== n.id ? 'from ' + esc(fullName(tree.get(r.at)) || r.at) : c + ' requests'}</span>`, ` data-k="${esc(k)}"`); }).join('')
+      : '<div class="h">No query strings asked for here in the last five minutes</div>')) +
+    (rules.length ? '<hr><div class="h">Saved rules</div>' + rules.map((r, i) => item('drop', `<span>✕</span><span class="k">?${esc(r.key)}</span><span class="c">${esc(tree.get(r.at) ? fullName(tree.get(r.at)) : r.at)}</span>`, ` data-i="${i}"`)).join('') : '');
+  menu.dataset.id = n.id; menu.style.display = 'block';
+  menu.style.left = Math.min(x, innerWidth - menu.offsetWidth - 8) + 'px'; menu.style.top = Math.min(y, innerHeight - menu.offsetHeight - 8) + 'px';
+  menu.querySelector('button').focus();
+}
+// a rule taken away takes its rows with it
+function pruneQueryRows() { for (const [id, n] of [...tree]) if (n.kind === 'query' && !rules.some(r => under(n.parent, r.at) && id.slice(n.parent.length).startsWith('?' + r.key + '='))) {
+  const p = tree.get(n.parent); if (p) p.kids = p.kids.filter(k => k !== id); tree.delete(id); open.delete(id); const i = F.findIndex(f => f.t === 'row' && f.v === id); if (i >= 0) F.splice(i, 1); } }
+function rulesChanged() { saveRules(); pruneQueryRows(); renderRules(); filtersChanged(); }
+function watchesChanged() { saveWatches(); scanWatches('rescan'); alertSig = ''; renderAlerts(); renderRules(); filtersChanged(); }
+// ---------- the Alerts tab ----------
+const alertList = document.getElementById('alertList'), alertCount = document.getElementById('alertCount');
+function dismiss(k) { dismissHeld(k, alertIds()); heldChanged(); }
+let alertSig = '';
+const mins = ms => ms < 60000 ? Math.max(1, Math.round(ms / 1000)) + ' s' : Math.round(ms / 60000) + ' min';
+const reqList = document.getElementById('reqList'); let reqSig = '';
+function renderRequests() {
+  const open = accessReqs.filter(r => r.state === 'open'), sig = open.map(r => r.id).join() + blocks.length;
+  alertCount.textContent = alerts.size + open.length || '';
+  if (sig === reqSig) return; reqSig = sig;
+  reqList.innerHTML = open.length ? `<div class="note">Access requests from the blocked page: ${open.length}</div>` + open.map(r => { const b = blocks.find(x => x.id === r.block);
+    return `<div class="rrow" data-q="${r.id}"><span style="color:var(--alert-alarm-color)">⛔</span><span class="who">${esc(r.who)}</span><span class="note">asks for ${esc(b ? b.label : r.url)} · ${hhmmss(r.t)}</span>
+      <code>${esc(r.reason ? '“' + r.reason + '”' : 'no reason given')}</code><button class="lnk" data-do="allow">Allow ${esc(r.who)}</button><button class="lnk" data-do="deny">Keep blocked</button></div>`; }).join('') : '';
+}
+reqList.addEventListener('click', ev => { const btn = ev.target.closest('button'); if (!btn) return; const r = accessReqs.find(x => x.id === btn.closest('.rrow').dataset.q); if (!r) return;
+  const b = blocks.find(x => x.id === r.block);
+  if (btn.dataset.do === 'allow') { r.state = 'allowed'; if (b && !b.allow.includes(r.who)) { b.allow.push(r.who); saveBlocks(); renderRules(); } } else r.state = 'refused';
+  renderRequests(); });
+function renderAlerts() {
+  renderRequests();
+  const list = [...alerts.values()].sort((a, b) => b.last - a.last);
+  const now = Date.now(), sig = list.map(a => a.key + a.n + (a.ends ? mins(a.ends - now) : '')).join('|'); if (sig === alertSig) return; alertSig = sig;
+  document.getElementById('alertNote').textContent = list.length ? `${list.length} open ${list.length === 1 ? 'alert' : 'alerts'}. Each stays, in yellow on the board, until it is dismissed or its rule lets it go.` : 'No open alerts. Make an alert rule in the Rules tab, or right-click a row of the tree.';
+  document.getElementById('dismissAll').style.visibility = list.length ? 'visible' : 'hidden';
+  alertList.innerHTML = list.map(a => `<div class="rrow" data-k="${esc(a.key)}"><span class="sw" style="background:var(--alert-caution-color)"></span>
+    <span class="who">${esc(a.label)}</span><span class="note">${esc([...a.rules].map(id => (watches.find(w => w.id === id) || {}).label || 'rule').join(', '))}</span>
+    <span class="note">${hhmmss(a.first)}${a.last !== a.first ? '–' + hhmmss(a.last) : ''} · ${a.n} ${a.n === 1 ? 'request' : 'requests'}${sessions.some(s => swarmKey(s) === a.key) ? '' : ' · gone'} · ${a.ends ? 'clears in ' + mins(a.ends - now) : 'until dismissed'}</span>
+    <code>${esc(a.sample)}</code><button class="lnk" data-do="filter">Filter</button><button class="lnk" data-do="dismiss">Dismiss</button></div>`).join('');
+}
+alertList.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.closest('.rrow').dataset.k, a = alerts.get(k); if (!a) return;
+  if (b.dataset.do === 'dismiss') dismiss(k); else a.user ? clickF('person', a.label, a.label, ev) : clickF('net', k, a.label, ev); });
+document.getElementById('signIn').addEventListener('click', () => {
+  planned.push({ t: Date.now(), f: (tt, into) => { const s = newSession(rnd(people.filter(x => !x.far)), null, tt, into); sessions.push(s); document.getElementById('signNote').textContent = `${s.who} on a ${s.device}, from ${s.src.city}`; } }); });
+document.getElementById('resetAll').addEventListener('click', () => { if (!confirm('Forget every rule, block, query listing, alert and dismissal kept in this browser, and start from the defaults?')) return;
+  resetStore(); location.hash = location.hash.replace(/[#&]?reset\b/, ''); location.reload(); });
+document.getElementById('crawl').addEventListener('click', () => { const c = sendCrawler();
+  document.getElementById('crawlNote').textContent = `sent from ${c.net} in ${c.city}: ${c.hosts.join(', ')}`; });
+document.getElementById('dismissAll').addEventListener('click', () => { const ids = alertIds(); for (const k of [...alerts.keys()]) dismissHeld(k, ids); heldChanged(); });
+// right-click a dot on the board: filter by it, or dismiss its alert
+cv.addEventListener('contextmenu', ev => { const r = cv.getBoundingClientRect(), d = swarmAt(ev.clientX - r.left, ev.clientY - r.top); if (!d) return; ev.preventDefault();
+  const a = alerts.get(d.key), b0 = d.bs[0], t = d.user ? 'person' : 'net', v = d.user ? b0.label : d.key;
+  const item = (act, text) => `<button role="menuitem" data-act="${act}">${text}</button>`;
+  menu.innerHTML = `<div class="h">${esc(b0.label)}</div>` + item('d-only', 'Filter by this') + item('d-add', hasF(t, v) ? 'Take off the filters' : 'Add to the filters') +
+    (a || marks.has(d.key) ? '<hr>' + item('d-dismiss', (a ? 'Dismiss the alert' : 'Clear the highlight') + (a && marks.has(d.key) ? ' and highlight' : '') + (a ? ` <span class="c">${a.n} ${a.n === 1 ? 'request' : 'requests'}</span>` : '')) : '');
+  menu.dataset.dot = d.key; menu.dataset.id = ''; menu.style.display = 'block';
+  menu.style.left = Math.min(ev.clientX, innerWidth - menu.offsetWidth - 8) + 'px'; menu.style.top = Math.min(ev.clientY, innerHeight - menu.offsetHeight - 8) + 'px';
+  menu.querySelector('button').focus(); });
+// ---------- the Rules tab ----------
+const watchList = document.getElementById('watchList'), qList = document.getElementById('qList');
+const watchCount = w => { let k = 0; for (const h of held.values()) if (h.by.has(w.id)) k++; return k; };
+function renderRules() {
+  const nr = watches.length + rules.length + blocks.length; document.getElementById('rulesCount').textContent = nr ? `(${nr})` : '';
+  watchList.innerHTML = watches.length ? watches.map((w, i) => `<div class="rrow" data-i="${i}">
+      <input type="checkbox" class="on" ${w.on ? 'checked' : ''} aria-label="Rule on">
+      <select class="act" aria-label="What the rule does"><option value="alert"${w.act === 'alert' ? ' selected' : ''}>Alert</option><option value="mark"${w.act === 'mark' ? ' selected' : ''}>Highlight</option><option value="note"${w.act === 'note' ? ' selected' : ''}>Notice</option><option value="hide"${w.act === 'hide' ? ' selected' : ''}>Hide</option></select>
+      <select class="who" aria-label="Whose requests it matches"><option value="any"${!w.who || w.who === 'any' ? ' selected' : ''}>anyone</option><option value="in"${w.who === 'in' ? ' selected' : ''}>signed in</option><option value="out"${w.who === 'out' ? ' selected' : ''}>not signed in</option></select>
+      <select class="keep" aria-label="How long a match is held">${KEEPS.map(([v, t]) => `<option value="${v}"${keepOf(w) === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <span class="sw" style="background:${w.act === 'hide' ? 'transparent' : w.act === 'note' ? 'var(--alert-success-color)' : 'var(--alert-caution-color)'};border:1px solid var(--border-outline-color)"></span>
+      <input class="nm" value="${esc(w.label || '')}" placeholder="Name" aria-label="Rule name">
+      <input class="rx${w.bad ? ' bad' : ''}" value="${esc(w.re)}" spellcheck="false" aria-label="Regular expression" title="${esc(w.label || '')}">
+      <span class="cnt"></span><button class="lnk clr" title="Dismiss everything this rule holds now; new matches are caught again">Clear</button><button class="x" title="Delete this rule">✕</button></div>`).join('')
+    : '<div class="note">No standing rules yet.</div>';
+  document.getElementById('blockList').innerHTML = blocks.length ? blocks.map((b, i) => `<div class="rrow" data-b="${i}"><span style="color:var(--alert-alarm-color)">⛔</span>
+      <span class="who">${esc(b.label)}</span><span class="note">since ${hhmmss(b.t)} · <span class="bn">${b.n}</span> refused${b.allow.length ? ' · let through: ' + esc(b.allow.join(', ')) : ''}</span>
+      <code>${esc(b.re)}</code><button class="lnk" data-do="preview">Preview</button><button class="lnk" data-do="unblock">Unblock</button></div>`).join('')
+    : '<div class="note">Nothing blocked.</div>';
+  qList.innerHTML = rules.length ? rules.map((r, i) => `<div class="rrow" data-q="${i}"><code>?${esc(r.key)}</code><span class="note">listed under ${esc(tree.get(r.at) ? rowLabel(tree.get(r.at)) : r.at)}</span><button class="x" title="Stop listing it">✕</button></div>`).join('')
+    : '<div class="note">None yet: right-click a host or path to list a query parameter under it.</div>';
+  ruleCounts();
+}
+function blockCounts() { for (const row of document.querySelectorAll('#blockList .rrow')) { const b = blocks[+row.dataset.b]; if (b) row.querySelector('.bn').textContent = b.n; } }
+document.getElementById('blockList').addEventListener('click', ev => { const btn = ev.target.closest('button'); if (!btn) return; const b = blocks[+btn.closest('.rrow').dataset.b]; if (!b) return;
+  if (btn.dataset.do === 'unblock') { blocks = blocks.filter(x => x !== b); blocksChanged(); } else showBlockPage(b.label, b); });
+function ruleCounts() { blockCounts(); for (const row of watchList.querySelectorAll('.rrow')) { const w = watches[+row.dataset.i]; if (!w) continue;
+  row.querySelector('.cnt').textContent = w.bad ? 'not a valid expression' : !w.on ? 'off' : `${watchCount(w)} ${w.act === 'hide' ? 'hidden' : w.act === 'alert' ? 'open ' + (watchCount(w) === 1 ? 'alert' : 'alerts') : w.act === 'note' ? 'noticed' : 'highlighted'} now`;
+  row.querySelector('.clr').style.visibility = w.on && watchCount(w) ? 'visible' : 'hidden'; } }
+watchList.addEventListener('change', ev => { const row = ev.target.closest('.rrow'); if (!row) return; const w = watches[+row.dataset.i];
+  if (ev.target.classList.contains('on')) w.on = ev.target.checked;
+  else if (ev.target.classList.contains('act')) { w.act = ev.target.value; if (!w.keep) w.keep = w.act === 'alert' ? 'dismiss' : 'session'; }
+  else if (ev.target.classList.contains('keep')) w.keep = ev.target.value;
+  else if (ev.target.classList.contains('who')) w.who = ev.target.value;
+  else if (ev.target.classList.contains('nm')) { w.label = ev.target.value; saveWatches(); alertSig = ''; renderAlerts(); return; }
+  else if (ev.target.classList.contains('rx')) { w.re = ev.target.value; compileWatch(w); w.at = null; for (const h of held.values()) h.by.delete(w.id); }
+  watchesChanged(); });
+watchList.addEventListener('input', ev => { if (!ev.target.classList.contains('rx')) return; try { new RegExp(ev.target.value); ev.target.classList.remove('bad'); } catch (e) { ev.target.classList.add('bad'); } });
+watchList.addEventListener('click', ev => { if (ev.target.classList.contains('clr')) { const w = watches[+ev.target.closest('.rrow').dataset.i]; for (const k of [...held.keys()]) dismissHeld(k, [w.id]); heldChanged(); return; }
+  if (!ev.target.classList.contains('x')) return; watches.splice(+ev.target.closest('.rrow').dataset.i, 1); watchesChanged(); });
+qList.addEventListener('click', ev => { if (!ev.target.classList.contains('x')) return; rules.splice(+ev.target.closest('.rrow').dataset.q, 1); rulesChanged(); });
+document.getElementById('addWatch').addEventListener('click', () => { watches.push(compileWatch({ id: 'w' + Date.now().toString(36), re: '^[^/]+/wp-login\\.php', act: 'alert', keep: 'dismiss', on: true, label: 'New rule', at: null })); watchesChanged();
+  const last = watchList.querySelector('.rrow:last-child .rx'); if (last) { last.focus(); last.select(); } });
+for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => {
+  for (const x of document.querySelectorAll('.tabs button')) x.setAttribute('aria-selected', x === b);
+  for (const [tab, id] of [['filters', 'filterRow'], ['alerts', 'alertsPane'], ['rules', 'rulesPane']]) document.getElementById(id).hidden = b.dataset.tab !== tab; });
+menu.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const act = b.dataset.act;
+  if (act.startsWith('d-')) { const d = swarm.get(menu.dataset.dot); closeMenu(); if (!d) return; const b0 = d.bs[0], t = d.user ? 'person' : 'net', v = d.user ? b0.label : d.key;
+    if (act === 'd-dismiss') { dismissHeld(d.key); heldChanged(); } else clickF(t, v, b0.label, act === 'd-add' ? { ctrlKey: true } : {}); return; }
+  const n = tree.get(menu.dataset.id); closeMenu(); if (!n) return;
+  if (act === 'only') clickF('row', n.id, rowLabel(n), {});
+  else if (act === 'add') clickF('row', n.id, rowLabel(n), { ctrlKey: true });
+  else if (act === 'open') toggleOpen(n.id);
+  else if (act === 'watch-mark' || act === 'watch-hide' || act === 'watch-alert' || act === 'watch-note') { const a = act.slice(6), i = watches.findIndex(w => w.at === n.id && w.act === a);
+    if (i >= 0) watches.splice(i, 1); else watches.push(compileWatch({ id: 'w' + Date.now().toString(36), re: rowRegex(n), act: a, keep: a === 'alert' ? 'dismiss' : a === 'note' ? '1' : 'session', on: true, label: rowLabel(n), at: n.id }));
+    watchesChanged(); }
+  else if (act === 'rule') { const k = b.dataset.k, i = rules.findIndex(r => r.key === k && r.at === n.id);
+    if (i >= 0) rules.splice(i, 1);
+    else if (!rules.some(r => r.key === k && under(n.id, r.at))) { rules = rules.filter(r => !(r.key === k && under(r.at, n.id))); rules.push({ at: n.id, key: k }); if (!open.has(n.id)) toggleOpen(n.id); }
+    rulesChanged(); }
+  else if (act === 'drop') { rules.splice(+b.dataset.i, 1); rulesChanged(); }
+  else if (act === 'block') { blocks.push(compileBlock({ id: 'b' + Date.now().toString(36), re: rowRegex(n), label: rowLabel(n), at: n.id, allow: [], t: Date.now() })); blocksChanged(); }
+  else if (act === 'unblock') { blocks = blocks.filter(x => x.at !== n.id); blocksChanged(); }
+  else if (act === 'block-preview') showBlockPage(rowLabel(n), blocks.find(x => x.at === n.id)); });
+const bpEl = document.getElementById('blockPage');
+function showBlockPage(label, b) {
+  const url = 'https://' + label.replace(/^https?:\/\//, '');
+  document.getElementById('bpUrl').textContent = url;
+  document.getElementById('bpWhat').innerHTML = `You can't open <strong>${esc(label)}</strong> right now.`;
+  document.getElementById('bpRef').textContent = 'NW-' + (b ? b.id.slice(1).toUpperCase() : 'PREVIEW') + '-' + Math.floor(Date.now() / 1000 % 100000);
+  document.getElementById('bpAsk').hidden = false; document.getElementById('bpForm').hidden = true; document.getElementById('bpSent').hidden = true; document.getElementById('bpReason').value = '';
+  bpEl.dataset.block = b ? b.id : ''; bpEl.dataset.url = label; bpEl.hidden = false; document.getElementById('bpReq').focus(); }
+document.getElementById('bpClose').addEventListener('click', () => { bpEl.hidden = true; });
+bpEl.addEventListener('click', ev => { if (ev.target === bpEl) bpEl.hidden = true; });
+addEventListener('keydown', ev => { if (ev.key === 'Escape' && !bpEl.hidden) bpEl.hidden = true; });
+document.getElementById('bpReq').addEventListener('click', () => { document.getElementById('bpAsk').hidden = true; document.getElementById('bpForm').hidden = false; document.getElementById('bpReason').focus(); });
+// sending from the preview files a request like anyone's, from "you (preview)", so the guards' side can be tried too
+document.getElementById('bpSend').addEventListener('click', () => { document.getElementById('bpForm').hidden = true; document.getElementById('bpSent').hidden = false;
+  if (bpEl.dataset.block) { accessReqs.push({ id: 'q' + Math.random().toString(36).slice(2, 8), who: 'you (preview)', block: bpEl.dataset.block, url: bpEl.dataset.url, t: Date.now(), reason: document.getElementById('bpReason').value.trim(), state: 'open' }); renderRequests(); } });
+function blocksChanged() { saveBlocks(); renderRules(); renderRequests(); renderTree(); renderRows(); }
+treeEl.addEventListener('contextmenu', ev => { const row = ev.target.closest('.r'); if (!row) return; ev.preventDefault(); openMenu(tree.get(row.dataset.id), ev.clientX, ev.clientY); });
+addEventListener('pointerdown', ev => { if (!menu.contains(ev.target)) closeMenu(); }, true);
+addEventListener('keydown', ev => { if (ev.key === 'Escape') closeMenu(); });
+treeEl.addEventListener('scroll', closeMenu);
+// like a file manager: a single click selects, a double-click (or ▸) opens
+treeEl.addEventListener('dblclick', ev => { const row = ev.target.closest('.r'); if (row && !ev.target.closest('.tw')) toggleOpen(row.dataset.id); });
+treeEl.addEventListener('pointerover', ev => { const row = ev.target.closest('.r'); if (!row) return; hover = { node: row.dataset.id }; renderTree(); });
+treeEl.addEventListener('pointermove', ev => { const row = ev.target.closest('.r'); if (!row) return; const n = tree.get(row.dataset.id), st = n.st, r = treeEl.parentNode.getBoundingClientRect();
+  const names = [...st.people], meth = [...st.methods].sort((a, b) => b[1] - a[1]).map(([m, k]) => `${m} ${k}`).join(', ');
+  showTip(ev.clientX - r.left, ev.clientY - r.top + 8, (n.kind === 'container' ? n.label : fullName(n)) + (n.kind === 'host' && n.sub ? ` · ${n.sub}` : '') +
+    ` · ${st.n ? `${st.n} requests in the last ${RECENT_MS / 60000} minutes, last ${Math.round((Date.now() - st.last) / 1000)} s ago` : 'quiet'}` + (meth ? ` · ${meth}` : '') + (st.params.size ? ` · query: ${[...st.params.keys()].slice(0, 6).join(', ')} (right-click to list one)` : '') +
+    (names.length ? ` · ${names.slice(0, 8).join(', ')}${names.length > 8 ? ` and ${names.length - 8} more` : ''}` : '') + nets(st.keys) + (st.deny ? ` · ${st.deny} turned away` : '')); });
+treeEl.addEventListener('pointerleave', () => { hover = null; tip.style.display = 'none'; renderTree(); });
+treeEl.addEventListener('keydown', e => { if (e.key === 'Escape') clearFilters(); });
+
+// ---------- pointer ----------
+const tip = document.getElementById('tip');
+function showTip(mx, my, text) { tip.style.display = 'block'; tip.textContent = text; tip.style.left = Math.max(8, Math.min(mx + 14, W - tip.offsetWidth - 8)) + 'px'; tip.style.top = (my + 12) + 'px'; }
+function placeAt(mx, my) { if (!inView(mx, my)) return null;
+  const live = new Set(sessions.filter(visibleSession).map(s => s.src.city)); let best = null, bd = 10;      // the nearest visible place
+  for (const c of clusters.values()) if (c.titleBox) {
+    const [x, y, w, h] = c.titleBox;
+    if (mx >= x && mx <= x + w && my >= y && my <= y + h) return c.src;
+  }
+  for (const src of SOURCES) { if (!live.has(src.city)) continue; const { x, y, z } = placePt(src); if (!seen(x, y, z)) continue;
+    const d = Math.hypot(mx - x, my - y); if (d < bd) { bd = d; best = src; } } return best; }
+function personAt(mx, my) { const d = swarmAt(mx, my); return d && d.user ? d.bs[0] : null; }
+function swarmNet(mx, my) { const d = swarmAt(mx, my); return d && !d.user ? d : null; }
+// ---------- a session's details ----------
+let detailSid = null; const detailEl = document.getElementById('detail');
+function openDetail(sid) { detailSid = sid; detailEl.hidden = false; renderDetail(); }
+document.getElementById('dClose').addEventListener('click', () => { detailSid = null; detailEl.hidden = true; });
+document.getElementById('dFilter').addEventListener('click', ev => { const x = sessions.find(y => sidOf(y) === detailSid); if (x) clickF('sess', String(detailSid), sessName(x), {}); });
+function renderDetail() { if (detailSid == null) return;
+  const x = sessions.find(y => sidOf(y) === detailSid), now = Date.now(), body = document.getElementById('dBody');
+  if (!x) { document.getElementById('dName').textContent = 'session ' + sidHex(detailSid); body.innerHTML = '<dl><dt>State</dt><dd>ended</dd></dl>'; return; }
+  document.getElementById('dName').textContent = sessName(x);
+  const mine = events.filter(e => e.t <= now && now - e.t < RECENT_MS && sidOf(e.s) === detailSid), f = flowAt(detailSid + '|*', now) || { rpm: 0, bps: 0, last: 0 };
+  const per = new Map(); for (const e of mine) { const u = sampleOf(e).split('?')[0], r = per.get(u) || per.set(u, { b: 0, n: 0 }).get(u); r.b += bytesOf(e); r.n++; }
+  const top = [...per].sort((a, b) => b[1].b - a[1].b).slice(0, 6), total = mine.reduce((a, e) => a + bytesOf(e), 0), ago = m => m < 60 ? Math.round(m) + ' min' : (m / 60).toFixed(1) + ' h';
+  body.innerHTML = `<dl>
+    <dt>Person</dt><dd>${esc(x.who)}</dd><dt>Session</dt><dd><code>${sidHex(detailSid)}</code> · signed in ${hhmmss(x.born)}, ${ago((now - x.born) / 60000)} ago</dd>
+    <dt>Signed in with</dt><dd>${x.token ? `a device token named “${esc(x.token)}” (the name its owner gave it)` : 'a browser sign-in (session cookie)'}</dd>
+    <dt>Client says</dt><dd>${esc(x.uaShort)}<div class="ua">${esc(x.ua)}</div><div class="ua">the User-Agent header: whatever the client chose to send</div></dd>
+    <dt>From</dt><dd>${esc(x.ip)} · AS${x.net.asn} ${esc(x.net.name)} · ${esc(x.src.city)}, ${esc(x.src.cc)}</dd>
+    <dt>Now</dt><dd>downloading ${fmtRate(f.bps)} · ${Math.round(f.rpm)} requests a minute${f.last ? ` · last request ${Math.round((now - f.last) / 1000)} s ago` : ''}</dd>
+    <dt>Last ${RECENT_MS / 60000} min</dt><dd>${mine.length} requests · ${fmtB(total)} down</dd></dl>
+    <h4>Took the most</h4><table>${top.map(([u, r]) => `<tr><td><code>${esc(u)}</code></td><td class="num">${fmtB(r.b)}</td><td class="num">${r.n}×</td></tr>`).join('') || '<tr><td>nothing lately</td></tr>'}</table>
+    <h4>Latest requests</h4><table>${mine.slice(0, 10).map(e => `<tr><td>${hhmmss(e.t)}</td><td><code>${esc((methodOf(e) || 'GET') + ' ' + sampleOf(e))}</code></td><td class="num">${fmtB(bytesOf(e))}</td></tr>`).join('')}</table>`; }
+const onGlobe = (mx, my) => mx < VR && Math.hypot(mx - G.x, my - G.y) < G.R * zoom;
+cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const who = personAt(mx, my) || dotAt(mx, my)?.b; if (who && who.sid) { openDetail(who.sid); return; } if (who) { clickF('person', who.label, who.label, e); return; }
+  const net = swarmNet(mx, my); if (net) { clickF('net', net.key, net.bs[0].label, e); return; }
+  const place = placeAt(mx, my); if (place) { clickF('place', place.city, `${place.city}, ${place.cc}`, e); return; }
+  if (inSwarm(mx, my) && sz > 1) { sdrag = { x: e.clientX, y: e.clientY, ox: sox, oy: soy }; cv.setPointerCapture(e.pointerId); return; }
+  if (onGlobe(mx, my)) { drag = { x: e.clientX, y: e.clientY, lon: rotLon, lat: rotLat, moved: false }; cv.setPointerCapture(e.pointerId); return; }
+});
+cv.addEventListener('pointerup', () => { drag = null; sdrag = null; });
+cv.addEventListener('pointermove', e => {
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  if (sdrag) { setSwarmView(() => { sox = sdrag.ox - (e.clientX - sdrag.x); soy = sdrag.oy - (e.clientY - sdrag.y); }); return; }
+  if (drag) { if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) drag.moved = true; const k = 0.35 / zoom; rotLon = drag.lon + (e.clientX - drag.x) * k; rotLat = Math.max(-85, Math.min(85, drag.lat + (e.clientY - drag.y) * k)); return; }
+  const dot = dotAt(mx, my), who = personAt(mx, my) || dot?.b, g = who ? null : swarmNet(mx, my), p = who || g ? null : placeAt(mx, my);
+  hover = who ? (who.sid ? { person: who.label, sid: who.sid } : { person: who.label }) : g ? { net: g.key } : p ? { place: p.city } : null;
+  cv.style.cursor = who || g || p ? 'pointer' : onGlobe(mx, my) ? 'grab' : 'default';
+  const provider = providerAt(mx, my);
+  if (who && who.sid) { const x = who.ss[0], f = flowAt(who.sid + '|*', Date.now()) || { rpm: 0, bps: 0 };
+    showTip(mx, my, `${who.name} · ${x.net.name} · ${clientOf(x)} · ${x.src.city} · ${x.ip} · downloading ${fmtRate(f.bps)}, ${Math.round(f.rpm)} requests a minute · click for details`); }
+  else if (who) { const ps = [...who.places.values()].map(p => ({ ...p, n: p.ss.filter(inViewport).length })).filter(p => p.n), apps = [...who.apps.keys()].map(id => byId[id].label).join(', ');
+    const [rn, rs] = perMin(who.sk, Date.now()), [bn, bsl] = perSec(who.sk, Date.now()), big = biggestOf(who.sk);
+    showTip(mx, my, `${who.label}${dot ? " · " + dot.net.name : ""} · downloading ${fmtRate(bn)} now, ${fmtRate(bsl)} lately${big ? ` · most in the last minute: ${big}` : ''} · ${Math.round(rn)} requests a minute now, ${Math.round(rs)} lately · ${ps.reduce((n, p) => n + p.n, 0)} sessions from ${ps.map(x => x.src.city + ' (' + x.n + ')').join(' and ')}` +
+      (who.two && ps.length > 1 ? ` at once, ${Math.round(km(ps[0].src, ps[ps.length - 1].src))} km apart` : '') + (alerts.has(who.sk) ? ` · ALERT: ${alerts.get(who.sk).n} matching requests, right-click to dismiss` : '') + (who.gone ? ' · no session now' : '') + ` · ${apps} · click to ${hasF('person', who.label) ? 'take it off' : 'filter by it'}, Ctrl-click to add it`); }
+  else if (g && g.bs[0].gone) showTip(mx, my, `${g.bs[0].label} · no requests now · ALERT: ${(alerts.get(g.key) || {}).n || 0} matching requests, right-click to dismiss`);
+  else if (g) { const net = g.bs[0].net, here = sessions.filter(s => !s.who && visibleSession(s) && 'a:' + anonGroup(s) === g.key), cities = [...new Set(here.map(s => s.src.city))];
+    const refused = here.filter(s => !s.ok).length, addrs = new Set(here.map(s => s.ip)).size;
+    showTip(mx, my, `${g.bs[0].label} · ${KIND_WORD[net.kind]} · downloading ${fmtRate(perSec(g.key, Date.now())[0])} now · ${Math.round(g.rpm)} requests a minute now, ${Math.round(g.slow)} lately · ${here.length} requests in the last ${REQ_TTL / 1000} s, not signed in, from ${addrs} ${addrs === 1 ? 'address' : 'addresses'} in ${cities.join(', ')}` + (refused ? ` · ${refused} turned away` : '') + ` · click to ${hasF('net', g.key) ? 'take it off' : 'filter by it'}, Ctrl-click to add it`); }
+  else if (provider && !p) showTip(mx, my, `${provider.net.name} · AS${provider.net.asn} · ${provider.dots.length} ${provider.dots.length === 1 ? 'person' : 'people'}`);
+  else if (p) { const here = sessions.filter(s => s.src === p && visibleSession(s)), ppl = new Set(here.filter(s => s.who).map(s => s.who));
+    showTip(mx, my, `${p.city}, ${p.cc} · click to ${hasF('place', p.city) ? 'take it off' : 'filter by it'}, Ctrl-click to add it · ${here.filter(s => s.who).length} signed-in sessions · ${ppl.size} people · ${here.filter(s => !s.who).length} requests not signed in, last ${REQ_TTL / 1000} s`); }
+  else tip.style.display = 'none';
+});
+cv.addEventListener('wheel', e => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  if (inSwarm(mx, my)) { e.preventDefault(); swarmZoomAt(mx, my, Math.exp(-e.deltaY * 0.0015)); return; }
+  if (mx > VR) return; e.preventDefault(); zoomAt(mx, my, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+// double-click: on the globe, zoom in; on nothing at all, let go - the middle's zoom first, then the filter
+cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  if (personAt(mx, my) || dotAt(mx, my) || swarmNet(mx, my) || placeAt(mx, my)) return;
+  if (onGlobe(mx, my)) { zoomAt(mx, my, 2); return; }
+  if (inSwarm(mx, my) && sz > 1.01) { setSwarmView(() => { sz = 1; sox = 0; soy = 0; }); return; }
+  if (F.length) clearFilters(); });
+document.getElementById('zin').addEventListener('click', () => zoomAt(G.x, G.y, 1.6));
+document.getElementById('zout').addEventListener('click', () => zoomAt(G.x, G.y, 1 / 1.6));
+document.getElementById('zreset').addEventListener('click', () => { zoom = 1; });
+cv.addEventListener('pointerleave', () => { hover = null; tip.style.display = 'none'; });
+cv.addEventListener('keydown', e => { if (e.key === 'Escape') clearFilters(); });
+
+// ---------- the filter bar ----------
+const whoIn = document.getElementById('who'), whoList = document.getElementById('whoList'), fEl = document.getElementById('fl'), clearF = document.getElementById('clearF');
+function fillWhoList() { whoList.innerHTML = people.map(p => p.name).sort().map(n => `<option value="${esc(n)}"></option>`).join(''); }
+// A click makes this the one filter (or clears it, if it already was); Ctrl-click (⌘ on a Mac) adds or takes it off alongside the rest.
+function toggleF(t, v, label, multi) { const i = F.findIndex(f => f.t === t && f.v === v);
+  if (multi) { if (i >= 0) F.splice(i, 1); else F.push({ t, v, label }); }
+  else if (i >= 0 && F.length === 1) F.length = 0; else F.splice(0, F.length, { t, v, label });
+  filtersChanged(); }
+// Clicking works like a file manager: a click selects one thing, Ctrl-click adds or takes off one more, Shift-click
+// selects the run from the last thing clicked (the anchor) to this one, and Ctrl+Shift-click adds that run. Runs
+// exist where there is an order on screen: rows of the tree, and names down the log. Elsewhere Shift adds, like Ctrl.
+let anchor = null;
+function clickF(t, v, label, ev, order) {
+  const ctrl = ev.ctrlKey || ev.metaKey;
+  if (ev.shiftKey && order && anchor && anchor.t === t) {
+    const i = order.findIndex(x => x.v === anchor.v), j = order.findIndex(x => x.v === v);
+    if (i >= 0 && j >= 0) {
+      if (!ctrl) F.length = 0;
+      for (const x of order.slice(Math.min(i, j), Math.max(i, j) + 1)) if (!hasF(t, x.v)) F.push({ t, v: x.v, label: x.label });
+      // a path whose parent is already a filter adds nothing: the parent matches everything under it
+      if (t === 'row') for (let k = F.length - 1; k >= 0; k--) if (F[k].t === 'row' && F.some(f => f !== F[k] && f.t === 'row' && under(F[k].v, f.v))) F.splice(k, 1);
+      filtersChanged(); return; } }
+  toggleF(t, v, label, ctrl || ev.shiftKey);
+  anchor = { t, v };
+}
+const rowLabel = n => n.kind === 'container' ? n.label : fullName(n);
+function clearFilters() { F.length = 0; filtersChanged(); }
+function filtersChanged() {
+  fEl.innerHTML = F.length ? F.map((f, i) => `<obc-filter-chip label="${esc(FWORD[f.t] + ': ' + f.label)} ✕" data-i="${i}" checked></obc-filter-chip>`).join('')
+    : '<span class="note">none: click a person, a network, a place or a row</span>';
+  clearF.style.visibility = F.length ? 'visible' : 'hidden';
+  hover = null; treeStats(); rebuild(); renderTree(); renderRows(); readouts();
+}
+function addTyped() { const n = whoIn.value.trim(); if (people.some(p => p.name === n)) { if (!hasF('person', n)) toggleF('person', n, n, true); whoIn.value = ''; } }
+whoIn.addEventListener('change', addTyped);
+whoIn.addEventListener('keydown', e => { if (e.key === 'Enter') addTyped(); });
+fEl.addEventListener('click', ev => { const c = ev.target.closest('[data-i]'); if (c) { F.splice(+c.dataset.i, 1); filtersChanged(); } });
+fEl.addEventListener('pointerover', ev => { const c = ev.target.closest('[data-i]'); const f = c && F[+c.dataset.i];
+  hover = !f ? null : f.t === 'person' ? { person: f.v } : f.t === 'net' ? { net: f.v } : f.t === 'place' ? { place: f.v } : { node: f.v }; });
+fEl.addEventListener('pointerleave', () => { hover = null; });
+clearF.addEventListener('click', clearFilters);
+
+// ---------- log + readouts ----------
+const tbody = document.getElementById('rows'), logNote = document.getElementById('logNote');
+const hhmmss = t => new Date(t).toLocaleTimeString([], { hour12: false });
+const rowOk = e => e.t <= Date.now() && eShow(e) && (!F.length || matches(eTest, e));
+function renderRows(fresh) {
+  tbody.innerHTML = events.filter(rowOk).slice(0, 40).map((e, i) => { const s = e.s;
+    const cls = [fresh && i === 0 ? 'new' : '', hasF('person', s.who) ? 'pk' : '', isWarn(swarmKey(s)) ? 'wm' : notes.has(swarmKey(s)) ? 'wn' : ''].join(' ').trim();
+    return `<tr${cls ? ` class="${cls}"` : ''}><td>${hhmmss(e.t)}</td><td>${esc(s.src.city)}, ${esc(s.src.cc)}</td><td>${esc(s.ip)} <span class="note">· AS${s.net.asn} ${esc(s.net.name)}</span></td>` +
+    `<td>${s.who ? `<button class="who" data-who="${esc(s.who)}" title="${hasF('person', s.who) ? 'Take' : 'Add'} ${esc(s.who)} ${hasF('person', s.who) ? 'off' : 'to'} the filters">${esc(s.who)}</button> · ${esc(s.device)}` : '—'}</td>` +
+    `<td>${esc(requestHost(e))}</td><td><code>${esc(maskedPath(e))}</code></td><td class="num">${fmtB(bytesOf(e))}</td><td>${s.ok ? esc(where(e.svc)) : '—'}</td>` +
+    `<td>${e.blocked ? '<obc-tag label="⛔ blocked by netwatch" color="red" size="small"></obc-tag>' : `<obc-tag label="${s.ok ? (s.who ? 'signed in' : 'sign-in page') : esc('turned away: ' + s.why)}" color="${s.ok && s.who ? 'green' : 'gray'}" size="small"></obc-tag>`}${alerts.has(swarmKey(s)) ? ` <obc-tag label="⚑ alert" color="yellow" size="small"></obc-tag>` : ''}${marks.has(swarmKey(s)) ? ` <obc-tag label="${esc('★ ' + [...marks.get(swarmKey(s))].map(id => (watches.find(w => w.id === id) || {}).label).filter(Boolean).join(', '))}" color="yellow" size="small"></obc-tag>` : ''}${notes.has(swarmKey(s)) ? ` <obc-tag label="${esc('● ' + [...notes.get(swarmKey(s))].map(id => (watches.find(w => w.id === id) || {}).label).filter(Boolean).join(', '))}" color="teal" size="small"></obc-tag>` : ''}</td></tr>`; }).join('');
+logNote.textContent = (zoom > 1 || sz > 1 ? 'Filtered by the zoomed view. ' : '') + (F.length ? `Requests matching the filters: ${F.map(f => FWORD[f.t] + ' ' + f.label).join(', ')}. ` : '') + 'Click a name to add it to the filters. Simulated sessions. Addresses, networks and AS numbers are made up, from the ranges kept for documentation and benchmarking.';
+}
+function readouts() {
+  const now = Date.now(), inFocus = s => !F.length || matches(sTest, s);
+  const live = sessions.filter(s => visibleSession(s) && inFocus(s));
+  rSess.value = live.filter(s => !s.req).length; rPeople.value = new Set(live.filter(s => s.who).map(s => s.who)).size;
+  const minute = events.filter(e => e.t <= now && now - e.t < 60000 && eShow(e) && (!F.length || matches(eTest, e)));
+  rAnon.value = minute.filter(e => !e.s.who).length; rTwo.value = minute.length;
+  rDown.value = Math.round(minute.filter(e => now - e.t < 20000).reduce((a, e) => a + bytesOf(e), 0) / 20 / 1e5) / 10; rDeny.value = minute.filter(e => !e.s.ok).length;
+}
+
+// ---------- controls + loop ----------
+document.getElementById('chips').addEventListener('click', ev => {
+  const chip = ev.target.closest('obc-filter-chip'); if (!chip) return;
+  filter = chip.dataset.f; for (const c of document.querySelectorAll('#chips obc-filter-chip')) c.checked = c === chip;
+  treeStats(); rebuild(); renderTree(); renderRows(); readouts();
+});
+customElements.whenDefined('obc-top-bar').then(() => Object.assign(document.getElementById('topbar'),
+  { appTitle: 'Spiri NetWatch', pageName: 'hekate · live sessions', showClock: true, showAppsButton: false, showUserButton: false, showDimmingButton: false }));
+customElements.whenDefined('obc-readout').then(readouts);
+const loadForm = document.getElementById('loadForm');
+const loadFields = loadForm.elements;
+function setLoad(users, rate, hours) {
+  userCount = users; appRate = rate; sessionHours = hours;
+  loadFields.users.value = users; loadFields.rate.value = rate; loadFields.hours.value = hours;
+  const presets = [...document.querySelectorAll('[data-flip="n"] obc-filter-chip')];
+  for (const c of presets) c.checked = +c.dataset.v === users;
+  const summary = [];
+  if (!presets.some(c => +c.dataset.v === users)) summary.push(users === 1 ? '1 user' : users.toLocaleString('en-US') + ' users');
+  if (rate !== 1) summary.push(rate + '× requests');
+  if (hours !== 2) summary.push(hours + ' h sessions');
+  document.getElementById('loadSummary').textContent = summary.length ? ' · ' + summary.join(' · ') : '';
+}
+function restartLoad(users, rate, hours) {
+  setLoad(users, rate, hours);
+  const hash = '#users-' + users + (rate === 1 ? '' : '&rate=' + rate) + (hours === 2 ? '' : '&hours=' + hours);
+  try { history.replaceState(null, '', hash); } catch (e) {}
+  detailSid = null; detailEl.hidden = true;
+  populate(); fillWhoList(); scanWatches('reset');
+  for (let i = F.length - 1; i >= 0; i--) if (F[i].t === 'sess' || (F[i].t === 'person' && !personByName.has(F[i].v))) F.splice(i, 1);
+  filtersChanged();
+}
+loadForm.addEventListener('submit', e => {
+  e.preventDefault();
+  restartLoad(loadFields.users.valueAsNumber, loadFields.rate.valueAsNumber, loadFields.hours.valueAsNumber);
+});
+document.getElementById('loadDefault').addEventListener('click', () => restartLoad(50, 1, 2));
+{
+  const params = new URLSearchParams(location.hash.slice(1));
+  const count = /(?:#|&)(?:users|sessions)-(\d+)(?:&|$)/.exec(location.hash);
+  function validValue(input, value) {
+    input.value = value ?? input.defaultValue;
+    return input.validity.valid ? input.valueAsNumber : +input.defaultValue;
+  }
+  setLoad(validValue(loadFields.users, count?.[1]), validValue(loadFields.rate, params.get('rate')), validValue(loadFields.hours, params.get('hours')));
+}
+populate(); fillWhoList(); loadHeld(); scanWatches('rescan');
+if (/[#&]scan\b/.test(location.hash)) { scanOn = true; scanFrom = Date.now(); for (const c of document.querySelectorAll('[data-flip="scan"] obc-filter-chip')) c.checked = c.dataset.v === 'on'; }
+{ const m = /follow=([^&]+)/.exec(location.hash); if (m) for (const n of decodeURIComponent(m[1]).split(',')) if (people.some(p => p.name === n)) F.push({ t: 'person', v: n, label: n });
+  if (/[#&]only\b/.test(location.hash)) { fMode = 'only'; for (const c of document.querySelectorAll('[data-flip="mode"] obc-filter-chip')) c.checked = c.dataset.v === 'only'; }
+  }
+renderRules(); renderAlerts(); filtersChanged();
+tbody.addEventListener('pointerdown', ev => { const b = ev.target.closest('button.who'); if (!b) return; if (ev.shiftKey) ev.preventDefault();
+  const names = [...new Set([...tbody.querySelectorAll('button.who')].map(x => x.dataset.who))].map(n => ({ v: n, label: n }));
+  clickF('person', b.dataset.who, b.dataset.who, ev, names); });
+for (const row of [document.getElementById('flips'), document.getElementById('filterRow')]) row.addEventListener('click', ev => {
+  const chip = ev.target.closest('obc-filter-chip'), group = chip && chip.closest('[data-flip]'); if (!group) return;
+  for (const c of group.querySelectorAll('obc-filter-chip')) c.checked = c === chip;
+  const v = chip.dataset.v, f = group.dataset.flip;
+  if (f === 'n') { restartLoad(+v, appRate, sessionHours); return; }
+  if (f === 'two') twoRule = v === 'on'; else if (f === 'mode') fMode = v; else if (f === 'group') { groupBy = v; scanWatches('reset'); } else if (f === 'big') { bigOn = v === 'on'; big = null; nextBig = Date.now() + 3000; } else if (f === 'scan') { scanOn = v === 'on'; scanFrom = Date.now(); } else backMode = v;
+  treeStats(); rebuild(); renderTree(); renderRows(); readouts();
+});
+// for scripted tests: where a city is on screen, and who sits where in its opened-up circle
+window.netwatch = { locate: city => { const c = SOURCES.find(x => x.city === city); return proj(c.lon, c.lat); }, placePt: city => placePt(SOURCES.find(x => x.city === city)),
+  cluster: city => { const c = clusters.get(city); return c ? c.dots.map(({ b, net, pt: [x, y] }) => ({ n: b.label, provider: net.name, x, y })) : null; }, picked: () => fOf('person'),
+  // what is on screen, for tests: swarm dots, rows, and what is selected
+  dots: () => [...swarm.values()].filter(d => d.alpha > 0).map(d => ({ alpha: d.alpha, x: d.x, y: d.y, r: d.r, bps: d.bps, user: d.user, label: d.bs[0].label, last: (rates.get(d.key) || {}).last })),
+  rows: () => rowYs().map(r => ({ id: r.n.id, kind: r.n.kind, label: r.n.label, y: r.y, off: r.off, n: r.n.st.n, kids: r.n.kids.length, open: open.has(r.n.id) })),
+  ends: key => (gutterEnds().get(key) || []).map(r => ({ id: r.n.id, y: r.y, off: r.off })),
+  legs: k => { const L = legs.get(k); return L ? { rows: [...L.rows], places: [...L.places] } : null; },
+  flow: (who, id) => { const ss = sessions.filter(x => x.who === who); return { sessions: ss.map(x => ({ id: sidOf(x), device: x.device, city: x.src.city, ...flowAt(sidOf(x) + '|' + (id || '*'), Date.now()) })) }; }, bigNow: () => big && { who: big.s.who, file: big.file },
+  swarmZoom: (mx, my, f) => swarmZoomAt(mx, my, f), hitAt: (mx, my) => ({ person: !!personAt(mx, my), dot: !!dotAt(mx, my), net: !!swarmNet(mx, my), place: (placeAt(mx, my) || {}).city, globe: onGlobe(mx, my), swarm: inSwarm(mx, my), V: swarmBox(), H, RX0, VR }), swarmView: () => ({ sz, sox, soy, V: swarmV }),
+  open: id => { let n = tree.get(id); const ids = []; while (n) { ids.unshift(n.id); n = tree.get(n.parent); } for (const x of ids) if (tree.get(x).kids.length && tree.get(x).kind !== 'container') open.add(x); renderTree(); },
+  blocks: () => blocks.map(b => ({ label: b.label, re: b.re, n: b.n, allow: [...b.allow] })), requests: () => accessReqs.map(r => ({ ...r })),
+  state: () => ({ filters: F.map(f => ({ ...f })), mode: fMode, open: [...open], rules: rules.map(r => ({ ...r })), watches: watches.map(w => ({ id: w.id, re: w.re, act: w.act, keep: keepOf(w), who: w.who || 'any', on: w.on, n: watchCount(w) })), marked: [...marks.keys()], noted: [...notes.keys()], hidden: [...hidden.keys()], alerts: [...alerts.values()].map(a => ({ key: a.key, label: a.label, n: a.n, sample: a.sample, ends: a.ends })) }) };
+setInterval(() => { churn(); scanWatches(); saveHeld(); renderDetail(); treeStats(); rebuild(); renderTree(); renderRows(true); readouts(); ruleCounts(); renderAlerts(); }, 700);
+let last = performance.now();
+(function frame(t) {
+  if (!drag && !reduce && zoom === 1 && !hover) rotLon += (t - last) * 0.0025; last = t;   // still while zoomed or hovered
+  if (W) { cx.clearRect(0, 0, W, H); recordHits(); drawGlobe(); drawBundles(Date.now()); drawGutter(Date.now()); }
+  requestAnimationFrame(frame);
+})(last);
+renderRows();
+}
+</script>
+</body>
+</html>

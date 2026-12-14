@@ -1,0 +1,13 @@
+OpenBridge web components
+Package: @oicl/openbridge-webcomponents 2.0.0-next.155
+Licence: Apache-2.0 (from the package's package.json)
+
+This is the last published version under Apache-2.0. Every later version,
+2.0.0 included, is AGPL-3.0-only. Do not upgrade this copy without checking.
+
+Files: bundle/openbridge-webcomponents.bundle.js, dist/openbridge.css,
+copied unmodified from https://registry.npmjs.org/@oicl/openbridge-webcomponents/-/openbridge-webcomponents-2.0.0-next.155.tgz
+
+openbridge-webcomponents.classic.js is generated from the bundle by make-classic.py: the same code, wrapped in a
+function without its export block, so the page also works when opened straight from disk (file://), where browsers
+refuse ES modules. Run make-classic.py again if the bundle is ever replaced.
