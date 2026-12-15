@@ -22,8 +22,8 @@ jobs:
       - name: Stage static site
         run: |
           mkdir -p dist/vendor/openbridge
-          cp index.html land-dots.js dist/
-          cp -R vendor/d3 dist/vendor/
+          cp index.html land-dots.js rule-config.js dist/
+          cp -R vendor/d3 vendor/js-yaml dist/vendor/
           cp vendor/openbridge/{openbridge.css,openbridge-webcomponents.classic.js,NOTICE.txt,LICENSE} dist/vendor/openbridge/
       - uses: actions/upload-pages-artifact@v3
         with:

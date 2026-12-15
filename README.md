@@ -4,12 +4,16 @@
 
 A static mockup of a live view of who is using a site's apps, and from where.
 
-The mockup uses the `preview.spiri.ca` domain and service naming from `cloud_deploy`. All requests are simulated locally.
+The simulated site uses the `preview.spiri.ca` domain. Its applications include Nextcloud, Collabora,
+OpenProject, Wiki.js, Forgejo, Matrix and Grafana. All requests are simulated locally.
 
+- **Theme** in the upper right switches between Bright, Daylight, Dusk, and Night. System follows your device, using Daylight for light mode and Dusk for dark mode. The browser remembers your choice.
 - **Simultaneous users:** choose 10, 50 (default), 150, or 1,500 signed-in people. Each starts with one to three device sessions.
   **Custom load** accepts 1–5,000 users, a 0.1–3× multiplier for signed-in app activity and background sync,
   and an average session length of 0.5–24 hours. Applying settings regenerates five minutes of simulated history.
-  User presets preserve the other settings. Restore defaults returns to 50 users, 1× activity and two hours.
+  Use **New seed** then **Apply** for a different scenario. Applying the same seed and settings repeats the
+  initial users, devices and traffic relative to the current time. Running time and manual actions can change later activity.
+  User presets preserve the other settings. Restore defaults returns to 50 users, 1× activity, two hours and seed 42.
   The browser simulates all traffic locally, so large runs can slow down rendering.
 - **Left:** a globe of where sessions come from. geoip resolves only as far as a city, so each city is one point.
   Zoom toward a city to see signed-in people grouped by network provider. Nearby cities stay compact when their
@@ -21,7 +25,7 @@ The mockup uses the `preview.spiri.ca` domain and service naming from `cloud_dep
   arrive at its edge. ▸ or a double-click opens a row into what was asked for under it; a single click selects it. The tree applies no rules about what a path
   means, so `remote.php/dav/files/` simply opens into one row per folder that was asked for. Rows keep the place
   they first got (new ones join the end of their parent) and stay, quiet, once their traffic stops. Each row's bar
-  is its share of its parent: signed in, then let in without signing in, then turned away (dotted). The gateway is
+  shows its share of its parent in three segments, Authenticated, Anonymous — allowed, and Denied (dotted). The gateway is
   not drawn; `auth.preview.spiri.ca` is a host like any other, and names nothing serves gather under "no such host".
 - **Middle:** one dot per signed-in person, placed left to right by requests a minute (log scale), with a streak back
   to where it sat over the last few minutes. A dot's size is how fast it is downloading right now (log scale; up to
@@ -31,8 +35,8 @@ The mockup uses the `preview.spiri.ca` domain and service naming from `cloud_dep
 - **Zooming:** zooming the globe filters the middle panel to visible locations. Zooming the middle panel filters
   the globe to visible people and networks. The two views narrow each other and the tree, log and totals follow
   their intersection. The activity scale and dot positions use the full layout so the view stays stable.
-  Pan or zoom back out to bring points back. The Whole globe button and a double-click on empty space in
-  the middle panel reset their respective views.
+  Scroll to zoom or drag to pan. Each panel has its own zoom controls. Click the percentage
+  to reset that panel or double-click empty space in the session panel to reset its zoom.
 - **Sessions:** click a person and their dot splits into one node per session, named `person.sessionid` (for example
   `grace.b.5231`) and labelled with what the gateway actually knows about the client: the User-Agent it sent
   ("Chrome 131 · Windows"), or, for an app or sync client, the name of its device token ("token “tablet”", the name
@@ -49,6 +53,10 @@ The mockup uses the `preview.spiri.ca` domain and service naming from `cloud_dep
   the top or bottom edge, faintly. A session always
   belongs to a signed-in person. Anything else is a request: the gateway lets it reach the sign-in page and turns
   everything else away at the door (grey, dotted).
+- **Request categories** count each request once. **Authenticated** covers allowed requests from signed-in users.
+  **Anonymous — allowed** includes public requests such as the sign-in page and `robots.txt`.
+  **Denied** includes failed sign-ins, expired tokens, and NetWatch blocks, even for signed-in people.
+  The three per-minute counts add up to the request total. A person can have both allowed and denied requests.
 - **Filters:** everything clickable adds itself to one filter bar above the stage: a person's dot or name in the
   log, a network's dot, a place on the globe, a tree row at any depth, or a name typed in. Clicking works like a file manager: a
   click makes it the one filter, Ctrl-click (⌘ on a Mac) adds or takes off one more, Shift-click selects the run
@@ -59,39 +67,118 @@ The mockup uses the `preview.spiri.ca` domain and service naming from `cloud_dep
   doesn't match steps back, alerts, highlights and notices included: they keep their colour, faintly, but lose
   their rings, names and place on top. Double-click empty space to clear the filter.
 
-- **Zooming:** scroll over the globe or the middle (the swarm) to zoom either one around the cursor; drag to move,
-  and double-click empty space in the middle to see all of it again. A city or a dot that the zoom has pushed out
-  of view waits on the edge of its view, in the direction it lies: a dashed ring for a city, a faint dot for a
-  person or network. It can still be clicked, and its strands still run.
-
 - **Bandwidth:** every request has a download size (a file is the same size every time; sync clients mostly get
   "not modified"). Sizes show in the log's Size column, in each tree row (downloaded under it in the last five
   minutes), in a dot's tooltip (rate now, rate lately, biggest file in the last minute) and in the "Downloading,
   MB/s" readout.
 
+## Overview timeline
+
+Each run starts with simulated history including a team file sync, expired sync clients and, when big
+downloads are enabled, an archive download. Hover over a spike to see its name. These examples appear
+in the request log and age out as the simulation runs.
+
+The timeline follows the graph filters and zoom, even when the graphs show other traffic for context.
+Filtering by person, session, location, network, host, path or outcome pauses playback and keeps the
+playhead and selected range in place. Clearing a filter restores the broader view at the same time.
+
+The chart shows requests per second by outcome or download
+rate. One-minute and five-minute windows show one bar per second. Longer windows show estimated
+averages and display the duration of each bar. Scroll over it to zoom around the pointer, use **−** and **+** to zoom around the playhead, or
+choose a duration from one minute to one year. **Latest** returns to the running five-minute view.
+
+- **Click** to position the playhead. The globe, session graph, host tree and readouts cover two minutes
+  around that point. Near the boundaries the window shifts to stay inside the available history.
+  The shaded band marks the part of that two-minute view visible on the ruler.
+  Drag the ruler or handle to scrub or use the arrow keys and **−1 s** / **+1 s** buttons to step by one second. The background simulation keeps running.
+- **Events** uses the Rules palette at every zoom level. Yellow diamonds indicate alerts, orange diamonds indicate warnings,
+  green diamonds indicate notices and blue circles indicate access requests. Groups retain all their event colors.
+  Notices stay informational and do not raise the bell count. Denied traffic uses neutral stripes in the chart.
+  Nearby markers group together. Select a marker to see the issue times and jump to an individual alert.
+  This track stays global when you filter traffic. Repeat matches, acknowledgements, expiry and dismissal
+  leave the original marker in place. A new alert after dismissal gets its own marker.
+  The browser keeps up to one year of issue records locally. Reset to defaults clears them.
+  Seeded history, playback and rule edits never create retroactive alerts.
+- **Drag across the bars** to select a reporting range. Its totals and request preview stay fixed
+  while you scrub. Shift plus the arrow keys also selects a range. **View requests** opens the range
+  in Connection log. **Clear range** leaves the playhead in place.
+- **Play** or Space plays from the playhead to the end of the range or chart. If the playhead is
+  outside the range, playback starts at the range’s beginning. Choose 1×, 10×, 100× or 1,000×.
+  Sessions keep their positions as the window advances. Rings and connections pulse when the
+  playhead reaches a request. **Pause** holds the current view. **Latest** or Escape returns to the running five-minute view.
+
+Windows extending beyond the retained five minutes use generated demo history for the entire chart.
+When zoomed in to five minutes or less, bars and playback use the same generated requests. At wider scales,
+**View samples** shows illustrative requests. A short in-memory sample from the start of the run and repeatable time-based variation generate
+the history. Filtering and scrubbing reuse the same underlying activity without saving a historical log.
+These examples do not feed into rules or live counts.
+
 ## Rules, alerts and actions
 
-Three tabs sit above the stage: Filters, Alerts and Rules.
+The left sidebar opens Overview, Sessions, Alerts, Rules, Connection log, Action history and Simulation.
+Use the top-left menu or Collapse sidebar to switch between labels and an icon rail.
+Drag either vertical divider in Overview to resize the adjacent columns. The browser remembers the proportions.
+You can also focus a divider and use the arrow keys (hold Shift for larger steps), Home or End.
+Double-click either divider or press Enter on it to reset all three columns.
+Overview opens by default and contains the graphs and filters. Simulation holds the load presets,
+custom settings, display options and traffic controls. Switching views keeps the simulation running.
 
-- **Rules** are kept in the browser. Each is a regular expression matched against every request as the gateway
-  sees it, `host/path?query`, before anything is masked. A rule can match anyone's requests, only signed-in
-  people's, or only those not signed in. What it does:
+Sessions groups signed-in clients by user. Expand a user to see their matching sessions or use **User actions**
+to manage the whole account. Search by person, session, address, city or network. Pages contain up to 25 users.
+Click column headers to sort all matching users by name, session count, download rate, new connections
+per second or latest sign-in. Click again to reverse the order. Rates average the last two minutes and update
+every second. Each sparkline plots the same rolling average at 10-second intervals over two minutes,
+scaled to its own peak. The dot at the right marks the displayed rate. The simulator reuses
+a connection to each app within a session until it has been idle for 10 seconds.
+
+Use **Timeline** beside a person or device to inspect just their traffic. With **Match graph filters**
+checked, Sessions follows the two-minute playhead window during replay. The historical list is read-only.
+Clear the checkbox to see current sessions outside this view. Connection log follows the selected range,
+or the two-minute window if no range is selected. Action history records simulated actions for the current run.
+
+- Under **Rules**, enable **Geographically distinct sign-ins** to highlight
+  overlapping sessions for the same user more than 1,500 km apart. Adjust the distance in kilometres.
+  The rule is off by default. Compare all open sessions or require activity from both devices within
+  a chosen number of minutes. Click the matching user count to open Sessions with the matching devices,
+  clearing the session search and turning off **Match graph filters**.
+  In **Sessions**, select **Matching sessions only** to review the matches. Clear **Match graph filters**
+  to include sessions outside the viewport. Locations are approximate and may reflect VPN use.
+- **Request and session rules** use editable EPL statements saved in this browser.
+  Change **Action** and **Duration** directly in the table or open **Edit EPL** to edit the condition. Available actions include the following.
   - **Alert:** paints whoever asked yellow and lists them in the Alerts tab.
+  - **Warning** paints the source orange and adds a warning to Alerts.
   - **Highlight:** paints them yellow.
   - **Notice:** paints them green, ringed, named and drawn on top like a highlight, for things worth seeing that are
     not trouble.
   - **Hide:** leaves them out of everything.
 
-  Only the legs the matching request took are painted (the place it came from and the rows it asked for), not
-  everything that person does. Each rule says how long a match is held: until dismissed, 1/5/15/60 minutes after
-  the last match, or while the session lasts. A held alert or highlight keeps its dot on the board after the
-  session ends. A fresh browser starts with two rules: an alert on any host's `robots.txt` (held 1 minute) and a
-  notice on fresh sign-ins (`auth.preview.spiri.ca/login` by a signed-in session, held 1 minute). A default added later
+  Request rules paint the location and rows of the matching request. A hold lasts until dismissal,
+  for 1, 5, 15 or 60 minutes after the last match, or for the session.
+  Session pair rules act once per user when their devices first match. Choose **while matching**
+  to end the action when the condition clears. A fixed duration runs from the first match.
+  After expiry or dismissal, the rule waits for the condition to clear and recur.
+  The **Matches** column shows current matching users for session pairs and events this run
+  for requests. **Active** counts held results, including those restored after a reload.
+  **Pending** counts timers awaiting a follow-up.
+  A rule alert highlights its source for up to one minute from issuance,
+  even if the rule stays active longer. The three default request rules last one minute after the latest match. Requests for
+  `robots.txt` raise yellow alerts, successful sign-ins create green notices, and failed logins raise
+  orange warnings only after three minutes without a successful login for that account. The simulation periodically renews a device session and shows a failed sign-in
+  every 25–55 seconds after the first failure. Opening the sign-in page alone triggers neither rule.
+  A default added later
   arrives once in a browser that already has rules, and deleting it is remembered.
-- **Dismissing:** Dismiss or Dismiss all in the Alerts tab, "Dismiss the alert" or "Clear the highlight" on a
-  dot's right-click menu, or Clear on a rule (the only way to release hidden ones). A dismissal covers every
-  request already made; a later match is caught again. Open alerts, held highlights and notices, and dismissals are kept in the
-  browser too, so a reload (even Ctrl+Shift+R) keeps them until they are dismissed or time out.
+- The top-bar bell opens the SpiriGCS-style **Unacked** and **Active** lists from any view. It counts
+  unacknowledged rule alerts and access requests. The menu prioritizes unacknowledged entries
+  and shows up to 30. The **Alerts** view contains the full list.
+- Click a rule alert in either place to pause Overview at its issue time. Existing traffic filters stay
+  in place. Older events keep their recorded timestamp even when the surrounding traffic is generated.
+  **Filter** separately selects the source of an active alert. Access requests open in Alerts for review.
+- **ACK** marks a rule alert as seen. An unacknowledged alert stays in the bell and list after the
+  highlight ends, the rule clears or the browser reloads. Acknowledging an ended alert removes it
+  from the list. Its timeline marker remains. Active alerts stay listed until the rule clears or
+  you dismiss them. **ACK all rule alerts** leaves access requests alone.
+- **Dismiss** clears an acknowledged active rule alert. Clearing a match from Rules or the map
+  leaves outstanding acknowledgments in place. A later match can issue a new alert.
 - **Right-click a tree row** to filter by it, make a rule from it (highlight, notice, alert or hide whoever asks
   for it), list one of its query parameters as a tree level, or take an emergency action.
 - **Query strings:** a listed parameter's values become one more tree level. A value whose name says it is a secret
@@ -103,6 +190,15 @@ Three tabs sit above the stage: Filters, Alerts and Rules.
 These are what a guard (or an automated netwatch agent) should be able to do to the site, not only to the view.
 This page is not a proxy, so it simulates each one.
 
+- **Actions** in a Sessions row lets you require MFA, restrict a session to one app, throttle requests,
+  flag a session for investigation, simulate a notification, revoke device authorization or suspend
+  the entire account. Reopen Actions to lift restrictions or simulate successful verification.
+  Suspended accounts can also be restored from Action history. Notifications stay in the simulation.
+- **End session** in session details signs out just that client. **Sign out everywhere** ends every session
+  for the person, including idle devices and sessions outside the current filters. Both ask for confirmation.
+  You can also right-click a person or session in the middle panel. Ended sessions stop generating requests,
+  and existing requests stay in the normal five-minute history. **Simulate fresh sign-in** starts one new
+  session on the selected client with a new ID. These changes last until you restart the simulation or reload.
 - **Block access to a resource** (emergency). From a host or path's right-click menu, or the Rules tab. The
   gateway answers anything under it with a full-page **Access blocked** (HTTP 403) that names the resource, says
   the person's account is fine, gives a reference, and offers **Request access** with an optional reason. A
@@ -123,6 +219,65 @@ row at the bottom of the tree.
 one to three real hosts and one guessed name, then looks at a page or two. Nothing else asks for `robots.txt`, so
 the default alert only fires when you send one.
 
+## Alert messages
+
+In **Rules → Edit EPL**, choose Alert, Warning or Notice. Use **Insert field**
+to build the message, then **Preview** to check it against simulated activity.
+Leave the message blank to use the user or network label.
+
+- Failed login example — `Login failed for {{username}} from {{ip}} in {{city}} at {{time}}`
+- Session pair example — `{{username}} signed in from {{cityA}} and {{cityB}}, {{distanceKm}} km apart`
+
+The message uses fields from the triggering event. For a delayed login warning,
+`{{username}}` is the attempted account and `{{time}}` is the local time of the
+first failure. The alert timestamp records when the warning was issued.
+The URL field uses the connection log's masking. Messages are plain text.
+Editing a rule leaves previously issued messages unchanged.
+
+## EPL demo
+
+Open **Rules → Add rule** or choose **Edit EPL** beside a rule. Request and session
+rules share one list. Choose **Load example** or type the statement directly.
+The editor detects the event type from the statement and updates the available
+fields and preview. Session pairs default to highlighting devices while they match. Click a rule's matching user count to filter Sessions to that rule. This offline
+JavaScript interpreter implements a small subset of Esper EPL. The demo needs no JVM.
+**Preview last 5 min** runs a fresh copy against recent simulated requests, including
+seeded traffic. Preview never changes live timers or issues alerts. **Preview open sessions**
+tests the current session pairs. Saving a changed condition starts its timers from scratch.
+
+```sql
+select * from RequestEvent
+where outcome = 'user' and bytesDownloaded > 1000000
+```
+
+Use the fields shown in the editor. Compare numbers or single-quoted strings with
+`=`, `!=`, `<`, `<=`, `>`, `>=` and combine comparisons with `and`. The `regexp` operator
+uses full-string JavaScript regular expressions. The `url` field includes the unmasked
+host, path and query. The `resourcePath` field excludes the host and query.
+
+```sql
+select * from SessionPairEvent
+where distanceKm > 1500 and idleMinutes <= 5
+```
+
+Each pair belongs to one user. The less recently active device determines `idleMinutes`.
+
+```sql
+select f.* from pattern [
+  every f=RequestEvent(eventType = 'login_failed') ->
+  (timer:interval(3 minutes) and not
+    RequestEvent(eventType = 'login_succeeded' and username = f.username))
+]
+```
+
+This is the supported pattern form. Correlate by `username`, `ip` or `network` and use
+whole seconds, minutes or hours up to 24 hours. The demo coalesces repeated failures
+for the same key into one timer starting at the first failure. A matching success at
+the deadline still cancels it. Restarting or reloading clears timers. Other EPL
+features such as joins, windows and aggregations are outside the demo.
+
+Run `node --test tests/rules.cjs` to check filters and timing.
+
 ## Run it
 
 Open `index.html` in a browser, straight from disk; no server is needed. Serving the folder works too
@@ -132,7 +287,8 @@ Both work because every script is a plain `<script>`: browsers refuse ES modules
 OpenBridge loads from a classic-script copy of its bundle (`vendor/openbridge/make-classic.py` makes it), and the
 land dots are a script (`land-dots.js`), not JSON.
 
-A URL hash sets the starting state, for example `#users-1500`, `#users-80&rate=1.5&hours=4`, or `#users-50&follow=alice,gina&only` (two people as filters, shown alone).
+Link directly to a view with `#view=sessions`, `#view=log`, `#view=history` or `#view=simulation`.
+A URL hash sets the starting state, for example `#users-1500`, `#users-80&rate=1.5&hours=4&seed=123`, or `#users-50&follow=alice,gina&only` (two people as filters, shown alone).
 `window.netwatch` exposes `locate(city)`, `cluster(city)`, `picked()`, `dots()`, `rows()`, `ends(key)`,
 `legs(key)`, `blocks()`, `requests()` and `state()` so scripted browser tests can find things on the canvas and in
 the tree.
@@ -146,5 +302,6 @@ clean, use **Reset to defaults** in the Rules tab, or open the page with `#reset
 
 - OpenBridge web components, pinned to 2.0.0-next.155, the last Apache-2.0 release. Every later version is
   AGPL-3.0; see `vendor/openbridge/NOTICE.txt`.
+- js-yaml 4.1.1 (MIT), in `vendor/js-yaml/`, to import older browser saves.
 - d3 7.9.0 (ISC), in `vendor/d3/`, for line bundling, the swarm's forces and the tree's rows.
 - Land dots precomputed from Natural Earth 110m land (public domain), via world-atlas 2.0.2.
