@@ -8,6 +8,10 @@ The simulated site uses the `preview.spiri.ca` domain. Its applications include 
 OpenProject, Wiki.js, Forgejo, Matrix and Grafana. All requests are simulated locally.
 
 - **Theme** in the upper right switches between Bright, Daylight, Dusk, and Night. System follows your device, using Daylight for light mode and Dusk for dark mode. The browser remembers your choice.
+  Charts share the same OpenBridge palette entries across canvas, SVG and CSS. Night uses the
+  blue Cividis endpoint for authenticated traffic and the green Mako endpoint for notices.
+  These are NetWatch chart choices. The component palette is unchanged. Notices also have a
+  ring around their session dot. Dashed arcs connect matching session pairs.
 - **Simultaneous users:** choose 10, 50 (default), 150, or 1,500 signed-in people. Each starts with one to three device sessions.
   **Custom load** accepts 1–5,000 users, a 0.1–3× multiplier for signed-in app activity and background sync,
   and an average session length of 0.5–24 hours. Applying settings regenerates five minutes of simulated history.
@@ -16,6 +20,8 @@ OpenProject, Wiki.js, Forgejo, Matrix and Grafana. All requests are simulated lo
   User presets preserve the other settings. Restore defaults returns to 50 users, 1× activity, two hours and seed 42.
   The browser simulates all traffic locally, so large runs can slow down rendering.
 - **Left:** a globe of where sessions come from. geoip resolves only as far as a city, so each city is one point.
+  The globe is translucent. Far-side continents and sessions appear dimmer and fade as you zoom in.
+  Choose **Simulation → Far side of the globe → Hidden** to see only the near side.
   Zoom toward a city to see signed-in people grouped by network provider. Nearby cities stay compact when their
   circles would overlap. Hover a provider circle or dot for its full network name. A person using two providers
   appears in both circles and counts once in the city total. Positions within a city have no geographic meaning.
@@ -276,7 +282,10 @@ for the same key into one timer starting at the first failure. A matching succes
 the deadline still cancels it. Restarting or reloading clears timers. Other EPL
 features such as joins, windows and aggregations are outside the demo.
 
-Run `node --test tests/rules.cjs` to check filters and timing.
+Run `node --test tests/rules.cjs` to check filters and timing. With Playwright
+and Chromium installed, `node tests/themes.cjs` checks chart and navigation
+colors across the four OpenBridge themes. Set `CHROMIUM_PATH` to use a local
+Chromium executable. The demo itself has no Playwright dependency.
 
 ## Run it
 
