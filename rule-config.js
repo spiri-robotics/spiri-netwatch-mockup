@@ -1,5 +1,10 @@
 // A deliberately small EPL interpreter for the offline simulator.
 const RuleConfig = (() => {
+  const signatureRule = Object.freeze({
+    id:'w-transfer-signature',label:'Virus signature detected',on:true,act:'alarm',keep:'retained',
+    epl:"select * from RequestEvent\nwhere eventType = 'virus_detected'",
+    message:'{{direction}} · {{filename}} · {{username}} ({{ip}}) · {{signature}}'
+  });
   const defaults = [
     {id:'w-robots',label:'robots.txt',act:'alert',epl:"select * from RequestEvent\nwhere resourcePath = '/robots.txt'"},
     {id:'w-signin',label:'Fresh sign-in',act:'note',epl:"select * from RequestEvent\nwhere eventType = 'login_succeeded'"},
@@ -14,7 +19,7 @@ const RuleConfig = (() => {
   defaults.push({id:'w-geographic',label:'Geographically distinct sign-ins',act:'mark',keep:'session',on:false,epl:geographic()});
   const streamOf = source => /^\s*select\s*\*\s*from\s+SessionPairEvent\b/i.test(source) ? 'SessionPairEvent' : 'RequestEvent';
   const fields = {
-    RequestEvent:['eventType','resourcePath','url','username','outcome','ip','network','bytesDownloaded'],
+    RequestEvent:['eventType','resourcePath','url','username','outcome','ip','network','bytesDownloaded','direction','filename','signature'],
     SessionPairEvent:['username','distanceKm','idleMinutes','cityA','cityB']
   };
   function messageFields(stream) {
@@ -135,6 +140,6 @@ const RuleConfig = (() => {
   function urlFilter(re) {
     return 'url regexp '+ "'" + ('.*(?:'+re+').*').replace(/[\\']/g,"\\$&") + "'";
   }
-  return {compile,compileMessage,messageFields,streamOf,advance,advancePairs,defaults,geographic,fields,urlFilter};
+  return {signatureRule,compile,compileMessage,messageFields,streamOf,advance,advancePairs,defaults,geographic,fields,urlFilter};
 })();
 if (typeof module!=='undefined') module.exports=RuleConfig;

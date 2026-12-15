@@ -1,0 +1,60 @@
+// Optional browser check. Run with Playwright and its Chromium browser installed.
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {pathToFileURL} = require('node:url');
+const {resolve} = require('node:path');
+const {chromium} = require('playwright');
+
+test('upload and download detections remain red, independent and non-dismissible after ACK', async t=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(4500);
+  await page.goto(pathToFileURL(resolve(__dirname,'../index.html')).href+'#view=simulation');
+  const alarms=()=>page.evaluate(()=>netwatch.state().alerts.filter(a=>a.action==='alarm'));
+  assert.equal((await alarms()).length,0);
+  await page.click('#virusUpload');
+  await page.click('#virusDownload');
+  assert.equal((await alarms()).length,2);
+  assert.ok((await alarms()).some(a=>a.onMap));
+  assert.equal(await page.locator('#alertButton').evaluate(el=>el.alertType),'alarm');
+  await page.click('#alertButton');
+  assert.equal(await page.locator('#alertMenu obc-alert-icon').evaluateAll(items=>items.filter(i=>i.type==='alarm').length),2);
+  await page.keyboard.press('Escape');
+  await page.click('[data-view=log]');
+  await page.waitForSelector('#logPane tr.alarm');
+  await page.click('[data-view=alerts]');
+  const rows=page.locator('#alertList .alarm');
+  assert.equal(await rows.count(),2);
+  for (const direction of ['upload','download']) {
+    const row=rows.filter({hasText:direction});
+    assert.match(await row.innerText(),/Demo.TestSignature/);
+    assert.equal(await row.locator('obc-alert-icon').getAttribute('type'),'alarm');
+  }
+  await rows.first().locator('[data-do=ack]').click();
+  await page.click('#ackAll');
+  assert.equal(await page.locator('#alertList .alarm.acked').count(),2);
+  assert.equal(await rows.locator('[data-do=dismiss]').count(),0);
+  await page.click('[data-view=rules]');
+  const rule=page.locator('#watchList tr').filter({hasText:'Virus signature'});
+  assert.equal(await rule.locator('.clr,.x').count(),0);
+  await rule.locator('.editCondition').click();
+  await page.click('#previewEpl');
+  assert.match(await page.innerText('#eplStatus'),/^2 matches/);
+  await page.click('#applyEpl');
+  await page.clock.setFixedTime(new Date(Date.now()+65000));
+  await page.waitForFunction(()=>netwatch.state().alerts.every(a=>a.action!=='alarm'||!a.onMap));
+  assert.equal((await alarms()).length,2);
+  await page.click('[data-view=simulation]');
+  await page.click('[data-flip=n] [data-v="10"]');
+  await page.reload();
+  await page.click('[data-view=alerts]');
+  assert.equal(await rows.count(),2);
+  assert.equal((await alarms()).length,2);
+  await rows.first().locator('[data-do=timeline]').click();
+  await page.waitForSelector('#issuedDetails');
+  assert.match(await page.innerText('#issuedDetails'),/Virus signature detected/);
+  assert.deepEqual(errors,[]);
+});

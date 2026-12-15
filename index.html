@@ -321,6 +321,10 @@ section[hidden],.flips[hidden],#rulesPane[hidden],#alertsPane[hidden]{display:no
 .rrow .x:hover{color:var(--element-active-color)}
 .rrow .cnt{min-width:9em;font-size:13px;color:var(--element-neutral-color)}
 .rrow .sw{width:10px;height:10px;border-radius:50%;flex:none}
+tr.alarm td{background:var(--alert-alarm-container-background-color)}
+tr.alarm td:first-child,#alertList .alarm{box-shadow:inset 3px 0 var(--alert-alarm-color)}
+#alertList .alarm{padding-left:10px;background:var(--alert-alarm-container-background-color)}
+#alertList .alarm .who{color:var(--element-active-color)}
 tr.ww td{background:color-mix(in srgb,var(--alert-warning-color) 14%,transparent)}
 tr.ww td:first-child{box-shadow:inset 3px 0 var(--alert-warning-color)}
 tr.wm td{background:color-mix(in srgb,var(--alert-caution-color) 14%,transparent)}
@@ -430,8 +434,83 @@ main{padding:8px;overflow:auto;display:block;container:workspace / inline-size}
 .deviceRow.last td:first-child::after{display:none}
 #sessionRows tr:hover{background:var(--normal-hover-background-color)}
 #historyRows td:last-child{white-space:normal;overflow-wrap:anywhere;min-width:220px}
-#agentDialog{background:var(--container-background-color);color:inherit;border:1px solid var(--border-outline-color);border-radius:10px;width:min(450px,94vw);padding:20px}
-#agentDialog::backdrop{background:rgba(0,0,0,.48)}
+#agentDialog,#siteDialog{background:var(--container-background-color);color:inherit;border:1px solid var(--border-outline-color);border-radius:10px;width:min(450px,94vw);padding:20px}
+#agentDialog::backdrop,#siteDialog::backdrop{background:rgba(0,0,0,.48)}
+#siteButton,#siteMenu button{display:flex;align-items:center;gap:8px;background:transparent;border:none;color:inherit;font:inherit;cursor:pointer;white-space:nowrap;padding:0 12px;min-height:44px;border-radius:6px}
+#siteButton:hover,#siteMenu button:hover{background:var(--normal-hover-background-color)}
+#siteCancel{padding:8px 18px;background:var(--normal-enabled-background-color);color:var(--on-normal-active-color);border:1px solid var(--normal-enabled-border-color);border-radius:6px;font:inherit;cursor:pointer}
+#siteDialog{width:min(940px,96vw);max-height:94dvh;padding:0;font-size:14px}
+#siteDialog[open]{display:flex;flex-direction:column}
+#siteDialog header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid var(--border-divider-color);gap:10px}
+#siteDialog header h2{font-size:18px}
+#siteDialog header .note{margin-right:auto}
+#siteCancel{min-height:40px}
+#siteBody{flex:1;display:grid;grid-template-columns:274px minmax(0,1fr);min-height:0}
+#siteMenu,#siteReview{overflow:auto;overscroll-behavior:contain}
+#siteMenu{padding:6px 10px 18px;background:var(--container-section-color);border-right:1px solid var(--border-divider-color)}
+#siteMenu h3{font-size:12px;font-weight:600;color:var(--element-neutral-color);margin:15px 10px 4px}
+#siteMenu button{width:100%;justify-content:space-between;gap:4px;white-space:normal;text-align:left;padding:6px 10px}
+#siteMenu button::after{content:"›";font-size:18px}
+#siteMenu button[aria-pressed=true]{background:var(--selected-enabled-background-color);color:var(--on-selected-active-color)}
+#siteMenu button:disabled{opacity:.55;cursor:default}
+#siteReview{padding:18px 22px}
+#siteReview p{margin:6px 0}
+#siteReview #siteScope{color:var(--element-neutral-color);font-size:13px}
+#siteReview #siteWarning{padding:6px 10px;border-left:3px solid var(--border-outline-color)}
+#siteMatrix{margin:12px 0;font-size:13px}
+#siteMatrix :is(td,th){padding:5px 8px;white-space:normal;position:static}
+#siteMatrix :is(td,th):not(:first-child){text-align:right;width:90px;white-space:nowrap}
+#siteMatrix .off{color:var(--element-neutral-color)}
+#siteMatrix .on::before{content:"✓ ";color:var(--nw-notice-color)}
+#siteMatrix .off::before{content:"– "}
+#siteMatrix .changed{background:color-mix(in srgb,var(--element-active-enhanced-color) 11%,transparent);font-weight:600}
+#siteMatrix .changed td:last-child{color:var(--element-active-enhanced-color)}
+#siteBack{display:none}
+@media(min-width:721px){#siteDialog{height:min(728px,94dvh)}}
+@media(min-width:721px) and (max-height:820px){
+  #siteDialog{height:min(660px,94dvh)}
+  #siteReview{padding:10px 18px}
+  #siteMatrix{margin:6px 0}
+  #siteMatrix :is(td,th){padding:3px 8px}
+  #siteReview p{margin:4px 0}
+  #siteDialog header{padding-block:6px}
+}
+@media(max-width:450px){#siteDialog header .note{display:none}}
+@media(max-width:720px){
+  #siteBody{grid-template-columns:1fr}
+  #siteDialog:not(.reviewing) #siteReview,#siteDialog.reviewing #siteMenu{display:none}
+  #siteBack{display:block;border:0;background:none;color:var(--element-active-enhanced-color);font:inherit;cursor:pointer;padding:6px 0 14px}
+  #siteReview{padding:10px}
+  #siteMatrix :is(td,th):not(:first-child){width:62px;padding-inline:4px}
+}
+#offlineSlide:not([hidden]):not([inert]){
+  background-color:var(--alert-alarm-container-background-color);
+  box-shadow:inset 4px 0 var(--alert-alarm-color);border-radius:6px
+}
+#offlineSlide{padding:6px 8px;box-sizing:border-box}
+@media(prefers-reduced-motion:no-preference){
+  #offlineSlide:not([hidden]):not([inert]):not(.holding){
+    animation:sitePulse 2.4s ease-in-out infinite
+  }
+}
+@keyframes sitePulse{
+  50%{box-shadow:inset 4px 0 var(--alert-alarm-color),0 0 0 3px color-mix(in srgb,var(--alert-alarm-color) 55%,transparent)}
+}
+#siteStatus:not(:empty){padding:10px 14px;background:var(--container-section-color);border-left:4px solid var(--alert-warning-color);margin-bottom:8px}
+#siteWarning{font-weight:600}
+body.offline{display:grid;place-items:center;grid-template:1fr / 1fr}
+body.offline > :not(#offlinePage){display:none!important}
+#offlinePage{text-align:center;padding:24px}
+#offlinePage h1{font-size:clamp(30px,5vw,68px);margin:0}
+#offlinePage p{font-size:clamp(18px,2vw,28px);color:var(--element-neutral-color)}
+#offlineResult{max-width:56ch;margin-inline:auto;text-wrap:balance}
+#siteDialog h2{font-size:19px;margin:0}
+#siteDialog p{line-height:1.5}
+#siteDialog obc-slide-button:not([hidden]){display:block;margin-top:8px}
+#siteDialog obc-slide-button[hidden]{display:none}
+#siteDialog obc-slide-button.holding{background:linear-gradient(var(--element-active-enhanced-color) 0 0) left bottom / 0 3px no-repeat;animation:siteHold 2s linear forwards}
+@keyframes siteHold{to{background-size:100% 3px}}
+@media(max-width:760px){#siteButton span{display:none}}
 #agentForm,#agentForm label:not([hidden]){display:grid;gap:10px;font-size:14px}
 #agentForm h2{margin:0;font-size:18px}
 #agentTarget{overflow-wrap:anywhere;border-bottom:1px solid var(--border-divider-color);padding-bottom:10px}
@@ -442,6 +521,10 @@ main{padding:8px;overflow:auto;display:block;container:workspace / inline-size}
 <body>
 <obc-top-bar id="topbar">
   <obc-alert-button slot="alerts" id="alertButton" aria-label="Alerts" aria-expanded="false" aria-controls="alertMenu"></obc-alert-button>
+  <button slot="alerts" id="siteButton" aria-haspopup="dialog" aria-controls="siteDialog" aria-label="Site actions" title="Site actions">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5Z"/><path d="m8 11 3 3 5-6"/></svg>
+    <span>Site actions</span>
+  </button>
   <label slot="clock" class="theme note">Theme
         <select id="theme">
           <option value="system">System</option>
@@ -452,6 +535,42 @@ main{padding:8px;overflow:auto;display:block;container:workspace / inline-size}
         </select>
       </label>
 </obc-top-bar>
+<dialog id="siteDialog" aria-labelledby="siteHeading">
+  <header>
+    <h2 id="siteHeading">Site actions</h2><span class="note">hekate · Simulation</span>
+    <button id="siteCancel" autofocus>Close</button>
+  </header>
+  <div id="siteBody">
+    <div id="siteMenu" role="group" aria-label="Choose an action">
+      <h3>Sessions</h3>
+      <button id="logoutAll">Log everyone out everywhere</button>
+      <button id="signIns"></button>
+      <h3>Service availability</h3>
+      <button id="maintenance"></button>
+      <h3>Network containment</h3>
+      <button id="inbound"></button>
+      <button id="outbound"></button>
+      <button id="isolate"></button>
+      <h3>Emergency actions</h3>
+      <button id="takeOffline">Take site offline</button>
+      <button id="powerOff">Power off site</button>
+    </div>
+    <div id="siteReview" role="region" aria-labelledby="siteTitle">
+      <button id="siteBack">‹ All actions</button>
+      <h2 id="siteTitle" tabindex="-1">Current access</h2>
+      <p id="siteScope" role="status"></p>
+  <p id="siteExplanation"></p>
+  <p id="siteWarning" hidden></p>
+  <table id="siteMatrix" aria-label="Site access">
+    <thead><tr><th>Capability</th><th>Now</th><th id="siteAfter">After</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note" id="siteHint" role="status"></p>
+  <obc-slide-button id="siteSlide" aria-label="Slide to log everyone out or hold Space or Enter for 2 seconds"><span slot="label">Slide to log out</span></obc-slide-button>
+  <obc-slide-button id="offlineSlide" hidden aria-label="Step 2. Slide to take site offline or hold Space or Enter for 2 seconds"><span slot="label">2 · Take site offline</span></obc-slide-button>
+    </div>
+  </div>
+</dialog>
 <obc-alert-menu id="alertMenu" hidden></obc-alert-menu>
 <div id="silenceNote" role="status" hidden>There are no audible alarms in this simulation.</div>
 <nav id="views" aria-label="NetWatch">
@@ -465,7 +584,13 @@ main{padding:8px;overflow:auto;display:block;container:workspace / inline-size}
   <a href="#view=simulation" data-view="simulation" aria-controls="flips" title="Simulation" aria-label="Simulation"><obi-simulation class="navIcon" aria-hidden="true"></obi-simulation><span class="navLabel">Simulation</span></a>
   <button id="collapseNav" aria-controls="views"><obi-panel-left-close class="navIcon" aria-hidden="true"></obi-panel-left-close><obi-panel-left-open class="navIcon" aria-hidden="true"></obi-panel-left-open><span class="navLabel">Collapse sidebar</span></button>
 </nav>
+<section id="offlinePage" hidden tabindex="-1" aria-labelledby="offlineTitle">
+  <h1 id="offlineTitle">Simulated site offline</h1>
+  <p id="offlineResult"></p>
+  <p>Refresh page to restart sim</p>
+</section>
 <main>
+  <div id="siteStatus" role="status"></div>
   <section id="overviewPane" aria-labelledby="h-map">
     <div id="snapshotBar" class="sessionTools" hidden><span class="snapshotLabel">Simulated snapshot · Not live</span><strong id="snapshotRange"></strong><button id="snapshotResume">Latest</button></div>
     <details id="trafficHelp">
@@ -724,6 +849,12 @@ main{padding:8px;overflow:auto;display:block;container:workspace / inline-size}
       <span class="flip"><span class="note">Not signed in, grouped by</span><div class="chips" data-flip="group"><obc-filter-chip label="Network owner" data-v="owner" checked></obc-filter-chip><obc-filter-chip label="IP block" data-v="block"></obc-filter-chip><obc-filter-chip label="City" data-v="city"></obc-filter-chip></div></span>
       <span class="flip"><span class="note">Vulnerability scanner</span><div class="chips" data-flip="scan"><obc-filter-chip label="Off" data-v="off" checked></obc-filter-chip><obc-filter-chip label="Scanning" data-v="on"></obc-filter-chip></div></span>
       <span class="flip"><obc-button id="signIn" variant="normal">Sign someone in</obc-button><span class="note" id="signNote">one person, now</span></span>
+      <div class="flip">
+        <span>Virus signature</span>
+        <obc-button id="virusUpload" variant="normal">Simulate upload</obc-button>
+        <obc-button id="virusDownload" variant="normal">Simulate download</obc-button>
+        <span class="note" role="status" id="virusStatus">Simulated results only. No files are read or stored.</span>
+      </div>
       <span class="flip"><obc-button id="crawl" variant="normal">Send a crawler</obc-button><span class="note" id="crawlNote">reads robots.txt on a few hosts</span></span>
     </section>
 </main>
@@ -754,6 +885,12 @@ const STORE_VERSION = '4';
 function resetStore() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('netwatch.')) localStorage.removeItem(k); localStorage.setItem('netwatch.version', STORE_VERSION); } catch (e) {} }
 try { if (localStorage.getItem('netwatch.version') !== STORE_VERSION || /[#&]reset\b/.test(location.hash)) resetStore(); } catch (e) {}
 {
+// Site controls apply only to this simulation run.
+const site = {signIns:false, maintenance:false, inbound:false, outbound:false, isolate:false, offline:false};
+const loginPaused = () => site.signIns || site.maintenance;
+const inboundBlocked = state => state.inbound || state.isolate || state.offline;
+const outboundBlocked = state => state.outbound || state.isolate || state.offline;
+const external = s => s.net.kind !== 'office';
 // ---------- simulated site using cloud_deploy preview hostnames ----------
 // The gateway is not drawn: it is how sessions arrive, not a place they go. Accounts is shown as an app of its own.
 const DOMAIN = 'preview.spiri.ca';
@@ -850,6 +987,7 @@ function readColors() {
   const s = getComputedStyle(document.documentElement), g = n => s.getPropertyValue(n).trim();
   C = {
     user:g('--nw-user-color'), note:g('--nw-notice-color'), anon:g('--element-neutral-color'),
+    alarm:g('--alert-alarm-color'), alarmEdge:g('--on-alarm-color'),
     warning:g('--alert-warning-color'), warningEdge:g('--on-warning-color'),
     mark:g('--alert-caution-color'), markEdge:g('--alert-caution-outline-color'),
     land:g('--element-neutral-color'), line:g('--border-divider-color'),
@@ -998,7 +1136,7 @@ function newSession(p, src, now, into, returning = null) {
   // a person's sessions are their devices: a second session is a different device where one is left
   const have = new Set(sessions.filter(x => x.person === p).map(x => x.device)), left = DEVICE_W.filter(x => !have.has(x.d) && (x.d !== 'sync client' || p.likes.includes(byId.nextcloud)));
   let device = returning?.device || pickW(left.length ? left : DEVICE_W).d; if (device === 'sync client' && !p.likes.includes(byId.nextcloud)) device = 'laptop';
-  const net = returning?.net || netFor(src), block = returning?.block || rnd(net.blocks);
+  const net = returning?.net || (inboundBlocked(site) ? NETWORKS.find(n=>n.kind==='office') : netFor(src)), block = returning?.block || rnd(net.blocks);
   // geoip only resolves to a city at best, so a session sits on its city's point: no scatter around it
   const s = { id: ++SID, who: p.name, person: p, src, device, ok: true, net, block, ip: block + '.' + (2 + Math.floor(simRandom() * 250)),
     lon: src.lon, lat: src.lat, born: into ? now : now - simRandom() * sessionHours * 3600000, lastUse: new Map(), ep: null };
@@ -1076,6 +1214,7 @@ function bigDownloads(now, fresh) {
     fresh[fresh.length - 1].bytes = Math.round(between(2e6, 6e6, simRandom())); }
 }
 function request(src, net, svc, path, ok, why, t, into, extra) {
+  if (inboundBlocked(site) && net.kind !== 'office') return;
   const block = rnd(net.blocks), s = Object.assign({ id: ++SID, who: null, src, net, block, ip: block + '.' + (2 + Math.floor(simRandom() * 250)), svc, path, ok, why: ok ? '' : why,
     lon: src.lon, lat: src.lat, born: t, req: true }, extra);
   sessions.push(s); into.push({ t, s, svc, path, host: s.hostname });
@@ -1176,6 +1315,7 @@ function renewLogin(s,now,fresh) {
   sessions.push(newSession(s.person,s.src,now,fresh,s));
 }
 function simulateLogins(now, fresh) {
+  if (loginPaused()) return;
   if (now >= nextFailure) {
     nextFailure = now + 25000 + simRandom()*30000;
     const account = rnd(people);
@@ -1204,14 +1344,14 @@ function churn(now = Date.now()) {
   for (let i = sessions.length - 1; i >= 0; i--) {
     const s = sessions[i];
     if (s.req) { if (now - s.born > REQ_TTL) sessions.splice(i, 1); continue; }
-    if (!s.person.far && !s.person.suspended && !s.mfa && !s.onlyApp && !s.throttled && !s.flag && simRandom() < 0.7 / (sessionHours * 3600)) {
+    if (!loginPaused() && !inboundBlocked(site) && !s.person.far && !s.person.suspended && !s.mfa && !s.onlyApp && !s.throttled && !s.flag && simRandom() < 0.7 / (sessionHours * 3600)) {
       sessions.splice(i, 1);
       sessions.push(newSession(s.person, null, now, fresh));
     }
   }
   for (const s of sessions) if (!s.req) act(s, now, fresh);
   if (simRandom() < 0.7) knock(now + simRandom() * 700, fresh);
-  if (scanOn && (now - scanFrom) % (SCAN_BURST + SCAN_PAUSE) < SCAN_BURST)        // about 18 requests a second while it bursts
+  if (!inboundBlocked(site) && scanOn && (now - scanFrom) % (SCAN_BURST + SCAN_PAUSE) < SCAN_BURST)        // about 18 requests a second while it bursts
     for (let k = 0; k < 12 + Math.floor(Math.random() * 3); k++) scanRequest(now + Math.random() * 700, fresh);
   bigDownloads(now, fresh);
   for (let i = planned.length - 1; i >= 0; i--) if (planned[i].t <= now + 700) { planned[i].f(planned[i].t, fresh); planned.splice(i, 1); }
@@ -1221,6 +1361,7 @@ function recordRequests(fresh, now) {
   // Decisions are recorded once so lifting a restriction never changes the request history.
   for (const e of fresh.sort((a, b) => a.t - b.t)) {
     const s = e.s;
+    if (site.maintenance) { e.reason = 'maintenance mode'; e.bytes = 350; continue; }
     if (!s.who) continue;
     // Model one reusable connection per session and app, idle timeout 10 seconds.
     const last = s.lastRequestByApp ??= new Map();
@@ -1528,6 +1669,7 @@ let twos = [];                // labelled bundles this frame: people in two far 
 // Use OpenBridge's POI line color pairs. Both passes share the path, dash
 // phase and opacity, so outlines follow the same clipping and depth fades.
 function alertEdge(color) {
+  if (color === C.alarm) return C.alarmEdge;
   return color === C.mark ? C.markEdge : color === C.warning ? C.warningEdge : null;
 }
 function strokePath(color, fade) {
@@ -1965,15 +2107,19 @@ const WATCH_KEY = 'netwatch.rulesEplV2';
 // How long a match is held is the rule's own: until a guard dismisses it, a fixed time after the last matching
 // request, or while that person's or network's sessions last.
 const KEEPS = [['dismiss', 'until dismissed'], ['1', 'for 1 min'], ['5', 'for 5 min'], ['15', 'for 15 min'], ['60', 'for 1 hour'], ['session', 'while session lasts']];
-const raisesAlert = w => w.act === 'alert' || w.act === 'warning';
+const raisesAlert = w => ['alert','warning','alarm'].includes(w.act);
+const retained = w => w?.act === 'alarm';
+const priority = action => ({alarm:3,warning:2,alert:1})[action] || 0;
+const alertType = entry => retainedEntry(entry) ? 'alarm' : entry.action==='alert' ? 'caution' : 'warning';
+const retainedEntry = entry => entry.action==='alarm';
 const keepOf = w => w.keep || (raisesAlert(w) ? 'dismiss' : 'session');
 function requestRow(e) {
   const login=e.svc===byId.accounts && e.path==='POST /login';
-  const eventType=login && e.outcome==='user' ? 'login_succeeded' :
+  const eventType=e.transfer ? 'virus_detected' : login && e.outcome==='user' ? 'login_succeeded' :
     login && e.s.why==='bad sign-in' && e.outcome==='deny' && !e.blocked ? 'login_failed' : 'request';
   return {event:e,t:e.t,eventType,url:reqText(e),resourcePath:e.path.split(' ').pop().split('?')[0],
     username:e.s.attemptedAccount || e.s.who,ip:e.s.ip,network:String(e.s.net.asn),city:e.s.src.city,networkName:e.s.net.name,
-    bytesDownloaded:e.bytes,outcome:e.outcome};
+    bytesDownloaded:e.bytes,outcome:e.outcome,direction:e.transfer?.direction,filename:e.transfer?.filename,signature:e.transfer?.signature};
 }
 // Read earlier local saves once. Only EPL is stored and evaluated going forward.
 function oldWatches(saved) {
@@ -2021,6 +2167,10 @@ try {
     if (previous || old || geo) saveWatches();
   }
 } catch {}
+// Supply the fixed detector to existing browser profiles as well as new ones.
+const savedSignature=watches.find(w=>w.id===RuleConfig.signatureRule.id);
+watches=watches.filter(w=>w.id!==RuleConfig.signatureRule.id);
+watches.push({...RuleConfig.signatureRule,message:savedSignature?.message || RuleConfig.signatureRule.message});
 function compileWatch(w) {
   if (w.message==null) w.message=RuleConfig.defaults.find(d=>d.id===w.id && RuleConfig.streamOf(w.epl)===RuleConfig.streamOf(d.epl))?.message || '';
   try { w.query=RuleConfig.compile(w.epl); w.query.format=RuleConfig.compileMessage(w.message,w.query.stream); w.query.enabledAt=Date.now(); w.bad=false; }
@@ -2044,7 +2194,7 @@ let marks = new Map(), hidden = new Map(), alerts = new Map(), legs = new Map(),
 const activeAlerts = new Map();
 const mapAlertMs = 60000;
 function onMap(h,action,now) {
-  const issued = action === 'warning' ? h.warningAt : h.issuedAt;
+  const issued = action === 'alarm' ? h.alarmAt : action === 'warning' ? h.warningAt : h.issuedAt;
   return issued === undefined || (issued != null && now-issued < mapAlertMs);
 }
 const counted = new WeakMap();                   // request -> rules it has already been counted for
@@ -2056,7 +2206,8 @@ function messageFor(q,row) {
 }
 // Several accounts can fail on the same anonymous network in one scan.
 // Keep their warnings separate while retaining the network as the map target.
-function holdId(s,w) {
+function holdId(s,w,transfer) {
+  if (retained(w)) return transfer.id;
   const key=swarmKey(s);
   if (!raisesAlert(w)) return key;
   const separate=JSON.stringify([key,s.attemptedAccount || null,w.id]);
@@ -2065,13 +2216,13 @@ function holdId(s,w) {
   if (!s.attemptedAccount && held.get(key)?.by.has(w.id)) return key;
   return w.message || s.attemptedAccount ? separate : key;
 }
-function hit(row, w, issuedAt = row.t) { const e=row.event, k=holdId(e.s,w); if (e.t <= (dismissed.get(k + '|' + w.id) || 0)) return;
+function hit(row, w, issuedAt = row.t) { const e=row.event, k=holdId(e.s,w,e.transfer); if (e.t <= (dismissed.get(k + '|' + w.id) || 0)) return;
   let c = counted.get(e); if (c && c.has(w.id)) return; (c || counted.set(e, c = new Set()) && c).add(w.id);
   holdMatch(e.s,w,e.t,issuedAt,chainOf(e),[e.s.src.city],
     sampleOf(e),row);
 }
 function holdMatch(s,w,first,issuedAt,rows,places,sample,row) {
-  const k=holdId(s,w);
+  const k=holdId(s,w,row.event?.transfer);
   let h=held.get(k);
   if (!h) held.set(k,h={key:swarmKey(s),label:s.who || anonLabel(s),user:!!s.who,net:s.net,src:s.src,by:new Map()});
   let r=h.by.get(w.id);
@@ -2085,7 +2236,7 @@ function holdMatch(s,w,first,issuedAt,rows,places,sample,row) {
 // when a held match lets go by itself, or null if only a dismissal ends it
 function endsAt(w,r,live,k) {
   const keep=keepOf(w);
-  if (keep==='dismiss') return null;
+  if (retained(w) || keep==='dismiss') return null;
   if (keep==='session') return (isPairRule(w)?w.query.users:live).has(k)?null:0;
   return r.last+keep*60000;
 }
@@ -2096,7 +2247,8 @@ function scanWatches(mode) {
   if (mode === 'reset') {
     liveRequests.length = 0;
     watches.forEach(compileWatch);
-    held.clear(); dismissed.clear(); saveHeld(true);
+    for (const [id,h] of held) if (!h.by.has(RuleConfig.signatureRule.id)) held.delete(id);
+    dismissed.clear(); saveHeld(true);
   }
   // Existing activity can be highlighted or hidden immediately. It must never
   // create a notice, raise an alert or start a timer.
@@ -2141,7 +2293,7 @@ function scanWatches(mode) {
         if (end !== null) a.ends = Math.max(a.ends || 0, end); else a.forever = true; }
       else (m.get(k) || m.set(k, new Set()).get(k)).add(id); }
     if (!h.by.size) held.delete(heldId);
-    for (const [action,field] of [['alert','issuedAt'],['warning','warningAt']]) {
+    for (const [action,field] of [['alert','issuedAt'],['warning','warningAt'],['alarm','alarmAt']]) {
       const a = groups.get(action);
       if (!a) { delete h[field]; continue; }
       if (a.forever) a.ends = null;
@@ -2149,7 +2301,7 @@ function scanWatches(mode) {
       const opening = h[field] === undefined;
       if (opening) h[field] = now;
       a.issuedAt = h[field];
-      if (onMap(h,action,now) && (action==='warning' || !alerts.has(k))) alerts.set(k,a);
+      if (onMap(h,action,now) && priority(action)>=priority(alerts.get(k)?.action)) alerts.set(k,a);
       activeAlerts.set(alertId(a),a);
       if (opening) issued.push(ruleEntry(a));
     }
@@ -2163,14 +2315,14 @@ function scanWatches(mode) {
 // shows (alerts and highlights) goes; hides are cleared from the Rules tab, since a hidden dot can't be right-clicked.
 // requests are made up to a second ahead of the clock, so a dismissal covers everything already made, not only what was shown
 function dismissHeld(k, ids) { const h = held.get(k); if (!h) return; const now = Math.max(Date.now(), events.length ? events[0].t : 0);
-  for (const [id, r] of [...h.by]) { const w = watches.find(x => x.id === id); if (ids ? !ids.includes(id) : w && w.act === 'hide') continue;
+  for (const [id, r] of [...h.by]) { const w = watches.find(x => x.id === id); if (retained(w)) continue; if (ids ? !ids.includes(id) : w && w.act === 'hide') continue;
     dismissed.set(k + '|' + id, Math.max(r.last, now)); h.by.delete(id); }
   if (!h.by.size) held.delete(k); }
 // What the rules hold, and what has been dismissed, survive a reload: an alert held until dismissed stays until it is.
 // People and networks are stored by name, and found again in the new page's simulation by city and AS number.
 const HELD_KEY = 'netwatch.held'; let heldSaved = 0;
 function saveHeld(force) { const now = Date.now(); if (!force && now - heldSaved < 2000) return; heldSaved = now;
-  try { localStorage.setItem(HELD_KEY, JSON.stringify({ held: [...held].map(([heldId,h]) => ({ heldId, key: h.key, issuedAt:h.issuedAt, warningAt:h.warningAt, label: h.label, user: h.user, asn: h.net.asn, city: h.src.city,
+  try { localStorage.setItem(HELD_KEY, JSON.stringify({ held: [...held].map(([heldId,h]) => ({ heldId, key: h.key, issuedAt:h.issuedAt, alarmAt:h.alarmAt, warningAt:h.warningAt, label: h.label, user: h.user, asn: h.net.asn, city: h.src.city,
     by: [...h.by].map(([id, r]) => [id, { first: r.first, last: r.last, n: r.n, message:r.message, sample: r.sample, rows: [...r.rows], places: [...r.places] }]) })), dismissed: [...dismissed],
     pairUsers:watches.filter(w=>w.on && isPairRule(w)).map(w=>[w.id,[...(w.query.users || [])]]) })); } catch (e) {} }
 function loadHeld() { let d; try { d = JSON.parse(localStorage.getItem(HELD_KEY) || 'null'); } catch (e) {} if (!d) return;
@@ -2181,10 +2333,10 @@ function loadHeld() { let d; try { d = JSON.parse(localStorage.getItem(HELD_KEY)
   for (const [k, t] of d.dismissed || []) dismissed.set(k, t);
   for (const h of d.held || []) { const net = NETWORKS.find(n => n.asn === h.asn), src = [...SOURCES, SCANNER].find(x => x.city === h.city); if (!net || !src) continue;
     const wasAlert = h.by.some(([id]) => watches.some(w => w.id === id && w.act === 'alert'));
-    held.set(h.heldId || h.key, { key: h.key, warningAt:h.warningAt, issuedAt:wasAlert ? h.issuedAt ?? null : undefined, label: h.label, user: h.user, net, src, by: new Map(h.by.map(([id, r]) => [id, { ...r, rows: new Set(r.rows), places: new Set(r.places) }])) }); } }
+    held.set(h.heldId || h.key, { key: h.key, alarmAt:h.alarmAt, warningAt:h.warningAt, issuedAt:wasAlert ? h.issuedAt ?? null : undefined, label: h.label, user: h.user, net, src, by: new Map(h.by.map(([id, r]) => [id, { ...r, rows: new Set(r.rows), places: new Set(r.places) }])) }); } }
 function heldChanged() { scanWatches(); saveHeld(true); alertSig = null; renderAlerts(); renderRules(); filtersChanged(); }
 const isHidden = s => hidden.has(swarmKey(s)), isWarn = k => marks.has(k) || alerts.has(k), isMarked = b => !snapshot && (isWarn(b.sk) || notes.has(b.sk));
-const markCol = k => alerts.get(k)?.action === 'warning' ? C.warning : isWarn(k) ? C.mark : C.note;
+const markCol = k => alerts.get(k)?.action === 'alarm' ? C.alarm : alerts.get(k)?.action === 'warning' ? C.warning : isWarn(k) ? C.mark : C.note;
 // Colour is for the view as a whole: while a filter is set, whatever is outside it steps back with everything else -
 // alerts, highlights and notices alike. Still coloured, so it stands out from the rest; the Alerts tab keeps the count.
 const loudB = (b, any, on) => isMarked(b) && (!any || on);
@@ -2380,7 +2532,7 @@ const acknowledged = new Set();
 const alertId = a => JSON.stringify([a.heldId || a.key, a.action, a.issuedAt ?? a.first]);
 const ruleNames = a => [...a.rules].map(id => watches.find(w => w.id === id)?.label || 'Rule').join(', ');
 // The bell and the timeline share notification identities and issue times.
-const ruleColor = action => action === 'hide' ? 'transparent' :
+const ruleColor = action => action === 'alarm' ? 'var(--alert-alarm-color)' : action === 'hide' ? 'transparent' :
   action === 'warning' ? 'var(--alert-warning-color)' : action === 'note' ? 'var(--nw-notice-color)' : 'var(--alert-caution-color)';
 const ruleEntry = a => ({id:alertId(a), action:a.action, title:ruleNames(a), description:a.message || a.label,
   time:a.issuedAt ?? a.last, key:a.key});
@@ -2403,7 +2555,7 @@ function syncAlertInbox() {
   }
   for (const [id,entry] of alertInbox) {
     if (!acknowledged.has(id)) continue;
-    if (!activeAlerts.has(id)) { alertInbox.delete(id); acknowledged.delete(id); changed = true; }
+    if (!activeAlerts.has(id) && !retainedEntry(entry)) { alertInbox.delete(id); acknowledged.delete(id); changed = true; }
     else if (!entry.acked) { entry.acked = true; changed = true; }
   }
   if (changed) {
@@ -2497,10 +2649,12 @@ function renderAlertButton() {
   const active = new Set(entries.map(entry => entry.id));
   for (const id of acknowledged) if (!active.has(id)) acknowledged.delete(id);
   const count = entries.length - acknowledged.size;
-  Object.assign(alertButton, {nAlerts:count, alertType:count ? (entries.some(e => !acknowledged.has(e.id) && e.action !== 'alert') ? 'warning' : 'caution') : undefined, blinking:!!count && !reduce});
+  const pending=entries.filter(e=>!acknowledged.has(e.id));
+  const highest=pending.some(retainedEntry)?'alarm':pending.some(e=>e.action!=='alert')?'warning':'caution';
+  Object.assign(alertButton,{nAlerts:count,alertType:count?highest:undefined,blinking:!!count && !reduce});
   alertButton.setAttribute('aria-label', 'Alerts, ' + count + ' unacknowledged');
   if (alertMenu.hidden) return;
-  const latest = entries.sort((a,b) => Number(acknowledged.has(a.id))-Number(acknowledged.has(b.id)) || b.time-a.time).slice(0,30);
+  const latest = entries.sort((a,b) => Number(acknowledged.has(a.id))-Number(acknowledged.has(b.id)) || Number(retainedEntry(b))-Number(retainedEntry(a)) || b.time-a.time).slice(0,30);
   const signature = JSON.stringify(latest.map(e => [e, acknowledged.has(e.id), activeAlerts.has(e.id)]));
   if (signature === menuSignature) return;
   menuSignature = signature;
@@ -2511,7 +2665,7 @@ function renderAlertButton() {
     item.dataset.id = entry.id;
     Object.assign(item, {status:acked ? 'acknowledged' : 'unacknowledged', title:entry.title,
       description:entry.description, time:hhmmss(entry.time), hasTime:true, size:'double-line'});
-    Object.assign(icon, {slot:'alert-icon', type:entry.action === 'alert' ? 'caution' : 'warning', active:!!entry.request || activeAlerts.has(entry.id), acknowledged:acked, flashingSpeed:reduce?'fixed':'default'});
+    Object.assign(icon, {slot:'alert-icon', type:alertType(entry), active:!!entry.request || activeAlerts.has(entry.id), acknowledged:acked, flashingSpeed:reduce?'fixed':'default'});
     item.append(icon);
     item.addEventListener('ack-click', () => acknowledge([entry.id]));
     item.addEventListener('item-click', () => {
@@ -2540,7 +2694,7 @@ reqList.addEventListener('click', ev => { const btn = ev.target.closest('button'
   renderRequests(); });
 function renderAlerts() {
   renderRequests();
-  const list = [...alertInbox.values()].sort((a,b) => Number(!!a.acked)-Number(!!b.acked) || b.time-a.time);
+  const list = [...alertInbox.values()].sort((a,b) => Number(!!a.acked)-Number(!!b.acked) || Number(retainedEntry(b))-Number(retainedEntry(a)) || b.time-a.time);
   const sig = JSON.stringify(list.map(e => [e.id,e.acked,activeAlerts.get(e.id)?.n]));
   if (sig === alertSig) return;
   alertSig = sig;
@@ -2550,15 +2704,15 @@ function renderAlerts() {
   alertList.innerHTML = list.map(entry => {
     const a = activeAlerts.get(entry.id);
     const stamp = entry.unknownTime ? 'Issue time unknown' : 'Issued '+dateTime(entry.time);
-    const status = a ? 'Active · '+a.n+(a.n === 1 ? ' match' : ' matches') : 'Ended · Awaiting ACK';
-    return `<div class="rrow${entry.acked ? ' acked' : ''}" data-k="${esc(entry.key)}" data-alert="${esc(entry.id)}"${entry.unknownTime ? '' : ' data-timed'}>
-      <obc-alert-icon type="${entry.action==='alert'?'caution':'warning'}" aria-label="${entry.action==='alert'?'Caution':'Warning'}"></obc-alert-icon>
+    const status = retainedEntry(entry) ? 'Alarm · Cannot be dismissed' : a ? 'Active · '+a.n+(a.n === 1 ? ' match' : ' matches') : 'Ended · Awaiting ACK';
+    return `<div class="rrow${retainedEntry(entry)?' alarm':''}${entry.acked ? ' acked' : ''}" data-k="${esc(entry.key)}" data-alert="${esc(entry.id)}"${entry.unknownTime ? '' : ' data-timed'}>
+      <obc-alert-icon type="${alertType(entry)}" aria-label="${alertType(entry)}"></obc-alert-icon>
       <button class="lnk who" data-do="timeline" ${entry.unknownTime ? 'disabled' : 'title="View issue time on timeline"'}>${esc(entry.description)}</button>
       <span>${esc(entry.title)}</span><span class="note">${stamp} · ${status}</span>
       <code>${esc(entry.sample || a?.sample || '')}</code>
       ${entry.acked ? '<span class="note">Acknowledged</span>' : '<button class="lnk" data-do="ack">ACK</button>'}
       ${a ? '<button class="lnk" data-do="filter">Filter</button>' : ''}
-      ${a && entry.acked ? '<button class="lnk" data-do="dismiss">Dismiss</button>' : ''}</div>`;
+      ${a && entry.acked && !retainedEntry(entry) ? '<button class="lnk" data-do="dismiss">Dismiss</button>' : ''}</div>`;
   }).join('');
   for (const row of alertList.querySelectorAll('[data-alert]')) {
     const id=row.dataset.alert;
@@ -2573,18 +2727,42 @@ alertList.addEventListener('click', ev => {
   const a = activeAlerts.get(entry.id);
   const action = ev.target.closest('button')?.dataset.do;
   if (action === 'ack') acknowledge([entry.id]);
-  else if (action === 'dismiss' && a) { dismissHeld(a.heldId,[...a.rules]); heldChanged(); }
+  else if (action === 'dismiss' && a && !retainedEntry(entry)) { dismissHeld(a.heldId,[...a.rules]); heldChanged(); }
   else if (action === 'filter' && a) filterAlert(a);
   else if (!entry.unknownTime) showAlertTarget(entry);
 });
 document.getElementById('ackAll').onclick = () => acknowledge([...alertInbox.keys()]);
 document.getElementById('signIn').addEventListener('click', () => {
   planned.push({ t: Date.now(), f: (tt, into) => { const p = rnd(people.filter(x => !x.far && !x.suspended));
+    if (loginPaused()) { document.getElementById('signNote').textContent = 'Sign-ins unavailable'; return; }
     if (!p) { document.getElementById('signNote').textContent = 'No available accounts'; return; }
-    const s = newSession(p, null, tt, into); sessions.push(s); document.getElementById('signNote').textContent = `${s.who} on a ${s.device}, from ${s.src.city}`; } }); });
+    const local = inboundBlocked(site) ? SOURCES.find(src=>src.city==='Halifax') : null;
+    const s = newSession(p, local, tt, into); sessions.push(s); document.getElementById('signNote').textContent = `${s.who} on a ${s.device}, from ${s.src.city}`; } }); });
 document.getElementById('resetAll').addEventListener('click', () => { if (!confirm('Forget every rule, block, query listing, alert and dismissal kept in this browser, and start from the defaults?')) return;
   resetStore(); location.hash = location.hash.replace(/[#&]?reset\b/, ''); location.reload(); });
-document.getElementById('crawl').addEventListener('click', () => { const c = sendCrawler();
+// An operator-triggered event simulates a transfer verdict. No file or scanner is involved.
+function simulateSignature(direction) {
+  const status=document.getElementById('virusStatus');
+  if (site.maintenance) { status.textContent='File service unavailable during maintenance.'; return; }
+  const candidates=sessions.filter(s=>s.who && !s.person.suspended && !s.mfa && !s.throttled &&
+    (!s.onlyApp || s.onlyApp===byId.nextcloud.id) && !isHidden(s));
+  if (!candidates.length) { status.textContent='No available file service sessions.'; return; }
+  const s=rnd(candidates), now=Date.now(), fresh=[];
+  const upload=direction==='upload';
+  const filename=upload?'inspection-report.docm':'survey-export.zip';
+  const path=(upload?'PUT ':'GET ')+'/remote.php/dav/files/'+s.who+'/'+filename;
+  use(s,byId.nextcloud,path,now,fresh);
+  fresh[0].transfer={id:'transfer-'+(crypto.randomUUID?.() ?? now+'-'+Math.random()),direction,filename,signature:'Demo.TestSignature'};
+  recordRequests(fresh,now);
+  scanWatches();
+  renderAlerts(); ruleCounts(); filtersChanged();
+  status.textContent='Simulated '+direction+' · '+s.who+' · '+filename+' · Alarm issued';
+}
+document.getElementById('virusUpload').onclick=()=>simulateSignature('upload');
+document.getElementById('virusDownload').onclick=()=>simulateSignature('download');
+document.getElementById('crawl').addEventListener('click', () => {
+  if (inboundBlocked(site)) { document.getElementById('crawlNote').textContent = 'External traffic is isolated'; return; }
+  const c = sendCrawler();
   document.getElementById('crawlNote').textContent = `sent from ${c.net} in ${c.city}: ${c.hosts.join(', ')}`; });
 // right-click a dot on the board: filter by it, or dismiss its alert
 cv.addEventListener('contextmenu', ev => { const r = cv.getBoundingClientRect(), d = swarmAt(ev.clientX - r.left, ev.clientY - r.top); if (!d) return; ev.preventDefault();
@@ -2592,7 +2770,7 @@ cv.addEventListener('contextmenu', ev => { const r = cv.getBoundingClientRect(),
   const item = (act, text) => `<button role="menuitem" data-act="${act}">${text}</button>`;
   menu.innerHTML = `<div class="h">${esc(b0.name || b0.label)}</div>` + item('d-only', 'Filter by this') + item('d-add', hasF(t, v) ? 'Take off the filters' : 'Add to the filters') +
     (d.user && !b0.gone ? '<hr>' + (b0.sid ? item('d-manage', 'Agent actions…') + item('d-end', 'End session…') : '') + item('d-all', 'Sign out everywhere…') : '') +
-    (a || marks.has(d.key) ? '<hr>' + item('d-dismiss', (a ? 'Dismiss the alert' : 'Clear the highlight') + (a && marks.has(d.key) ? ' and highlight' : '') + (a ? ` <span class="c">${a.n} ${a.n === 1 ? 'match' : 'matches'}</span>` : '')) : '');
+    (a?.action!=='alarm' && (a || marks.has(d.key)) ? '<hr>' + item('d-dismiss', (a ? 'Dismiss the alert' : 'Clear the highlight') + (a && marks.has(d.key) ? ' and highlight' : '') + (a ? ` <span class="c">${a.n} ${a.n === 1 ? 'match' : 'matches'}</span>` : '')) : '');
   menu.dataset.dot = d.key; menu.dataset.id = ''; menu.style.display = 'block';
   menu.style.left = Math.min(ev.clientX, innerWidth - menu.offsetWidth - 8) + 'px'; menu.style.top = Math.min(ev.clientY, innerHeight - menu.offsetHeight - 8) + 'px';
   menu.querySelector('button').focus(); });
@@ -2644,10 +2822,10 @@ eplEditor.oninput=()=>{
   updateMessageFields();
   const stream=RuleConfig.streamOf(eplEditor.value);
   const pair=stream==='SessionPairEvent';
-  ruleHold.querySelector('[value="session"]').textContent=pair?'while matching':'while session lasts';
+  if (!retained(editing)) ruleHold.querySelector('[value="session"]').textContent=pair?'while matching':'while session lasts';
   document.getElementById('eplFields').textContent=RuleConfig.fields[stream].join(' · ')+(pair?
     '. Each pair belongs to one user. Add and idleMinutes <= 5 to require recent activity on both devices.':
-    '. Events include request, login_failed and login_succeeded. Outcomes are user, anon and deny.');
+    '. Events include request, login_failed, login_succeeded and virus_detected. Outcomes are user, anon and deny.');
   document.getElementById('previewEpl').textContent=pair?'Preview open sessions':'Preview last 5 min';
   eplMessage('');
   const parts=eplEditor.value.split(/('(?:\\.|[^'\\])*'|\b(?:select|from|where|pattern|every|timer|interval|and|not|regexp|\d+)\b)/gi);
@@ -2656,6 +2834,11 @@ eplEditor.oninput=()=>{
 };
 function openEpl(w) {
   editing=w;
+  const fixed=retained(w);
+  ruleName.readOnly=eplEditor.readOnly=fixed;
+  ruleAction.disabled=ruleHold.disabled=examples.disabled=fixed;
+  ruleAction.innerHTML=options(fixed?[['alarm','Alarm']]:Object.entries(actions));
+  ruleHold.innerHTML=options(fixed?[['retained','No dismissal']]:KEEPS);
   document.getElementById('eplTitle').textContent=w?'Edit rule':'Add rule';
   ruleName.value=w?.label || '';
   ruleMessage.value=w?.message || '';
@@ -2719,6 +2902,7 @@ document.getElementById('applyEpl').onclick=()=>{
   else eplMessage('Could not save rules in this browser.',true);
 };
 function saveRule(old,w) {
+  if (retained(old)) Object.assign(w,RuleConfig.signatureRule,{message:w.message || RuleConfig.signatureRule.message});
   const changed=old?.epl!==w.epl || old?.act!==w.act || old?.on!==w.on;
   if (old?.epl!==w.epl) w.at=null;
   if (changed) compileWatch(w);
@@ -2734,14 +2918,14 @@ const watchCount = w => { let k = 0; for (const h of held.values()) if (h.by.has
 function renderRules() {
   const nr = watches.length; document.getElementById('rulesCount').textContent = nr ? `(${nr})` : '';
   watchList.innerHTML = watches.length ? watches.map((w,i)=>`<tr class="rrow" data-i="${i}">
-      <td class="center"><input type="checkbox" class="on" ${w.on?'checked':''} ${w.bad?'disabled':''} aria-label="Enable ${esc(w.label)}"></td>
+      <td class="center"><input type="checkbox" class="on" ${retained(w)?'disabled':''} ${w.on?'checked':''} ${w.bad?'disabled':''} aria-label="Enable ${esc(w.label)}"></td>
       <td class="ruleText"><strong title="${esc(w.label)}">${esc(w.label)}</strong><code title="${esc(w.epl)}">${esc(w.epl)}</code></td>
-      <td><span class="sw" style="background:${ruleColor(w.act)}"></span><select class="act" aria-label="Action for ${esc(w.label)}">${options(Object.entries(actions),w.act)}</select></td>
-      <td><select class="keep" aria-label="Duration for ${esc(w.label)}">${options(durations(isPairRule(w)),keepOf(w))}</select></td>
+      <td><span class="sw" style="background:${ruleColor(w.act)}"></span>${retained(w)?'Alarm':`<select class="act" aria-label="Action for ${esc(w.label)}">${options(Object.entries(actions),w.act)}</select>`}</td>
+      <td>${retained(w)?'No dismissal':`<select class="keep" aria-label="Duration for ${esc(w.label)}">${options(durations(isPairRule(w)),keepOf(w))}</select>`}</td>
       <td class="center">${isPairRule(w)?'<button class="lnk viewPairs"></button>':'<span class="cnt"></span>'}</td>
       <td class="center active"></td><td class="center pending"></td>
-      <td class="tools"><button class="lnk clr">Clear</button><button class="lnk editCondition">Edit EPL</button>
-      <button class="x" aria-label="Delete ${esc(w.label)}" title="Delete rule">✕</button></td></tr>`).join('')
+      <td class="tools">${retained(w)?'<button class="lnk editCondition">Edit message</button>':`<button class="lnk clr">Clear</button><button class="lnk editCondition">Edit EPL</button>
+      <button class="x" aria-label="Delete ${esc(w.label)}" title="Delete rule">✕</button>`}</td></tr>`).join('')
     : '<tr><td colspan="8" class="note">No rules yet.</td></tr>';
   document.getElementById('blockList').innerHTML = blocks.length ? blocks.map((b, i) => `<div class="rrow" data-b="${i}"><span aria-hidden="true" style="color:var(--element-active-color)">⊘</span>
       <span class="who">${esc(b.label)}</span><span class="note">since ${hhmmss(b.t)} · <span class="bn">${b.n}</span> refused${b.allow.length ? ' · let through: ' + esc(b.allow.join(', ')) : ''}</span>
@@ -2772,12 +2956,13 @@ function ruleCounts() {
     const pending=row.querySelector('.pending');
     pending.textContent=w.on && q.cancel ? q.pending.size : '—';
     pending.title=w.on && q.cancel ? 'Waiting for a follow-up. A matching event cancels the action.' : '';
-    row.querySelector('.clr').style.visibility=active?'visible':'hidden';
+    if (!retained(w)) row.querySelector('.clr').style.visibility=active?'visible':'hidden';
   }
 }
 watchList.addEventListener('change',ev=>{
   const row=ev.target.closest('.rrow');
   const w=watches[+row.dataset.i];
+  if (retained(w)) return;
   if (!saveRule(w,{...w,on:row.querySelector('.on').checked,act:row.querySelector('.act').value,keep:row.querySelector('.keep').value})) {
     renderRules();
     alert('Could not save rules in this browser.');
@@ -2786,6 +2971,7 @@ watchList.addEventListener('change',ev=>{
 watchList.addEventListener('click', ev => {
   if (ev.target.classList.contains('viewPairs')) return viewPairs(watches[+ev.target.closest('.rrow').dataset.i]);
   if (ev.target.classList.contains('editCondition')) return openEpl(watches[+ev.target.closest('.rrow').dataset.i]);
+  if (retained(watches[+ev.target.closest('.rrow')?.dataset.i])) return;
   if (ev.target.classList.contains('clr')) { const w = watches[+ev.target.closest('.rrow').dataset.i]; for (const k of [...held.keys()]) dismissHeld(k, [w.id]); heldChanged(); return; }
   if (!ev.target.classList.contains('x')) return; watches.splice(+ev.target.closest('.rrow').dataset.i, 1); watchesChanged(); });
 qList.addEventListener('click', ev => { if (!ev.target.classList.contains('x')) return; rules.splice(+ev.target.closest('.rrow').dataset.q, 1); rulesChanged(); });
@@ -2869,12 +3055,7 @@ function endSessions(current, everywhere, revoke = false) {
   const scope = everywhere ? `Sign ${current.who} out everywhere (${targets.size} active ${targets.size === 1 ? 'session' : 'sessions'})?`
     : revoke ? `Revoke authorization for ${sessName(current)} and require re-enrollment?` : `End ${sessName(current)} in ${current.src.city}?`;
   if (!confirm(scope + '\n\n' + (everywhere ? 'All devices will require a new login, including sessions outside this view.' : 'This client will require a new login. Other sessions will stay signed in.'))) return;
-  const now = Date.now(), endedIds = new Set([...targets].map(s => String(sidOf(s))));
-  for (let i = sessions.length - 1; i >= 0; i--) if (targets.has(sessions[i])) sessions.splice(i, 1);
-  // Keep the audit history, dropping only traffic scheduled after sign-out.
-  for (let i = events.length - 1; i >= 0; i--) if (events[i].t > now && targets.has(events[i].s)) events.splice(i, 1);
-  if (big && targets.has(big.s)) { big = null; nextBig = now + 8000; }
-  for (let i = F.length - 1; i >= 0; i--) if (F[i].t === 'sess' && endedIds.has(F[i].v)) F.splice(i, 1);
+  const now = terminateSessions(targets);
   logAction(everywhere ? current.who : sessName(current), everywhere ? 'Sign out everywhere' : revoke ? 'Revoke device authorization' : 'End session',
     revoke ? 'Client re-enrollment required' : 'Ended ' + [...targets].map(sessName).join(', '));
   current.revoked = revoke;
@@ -2889,11 +3070,280 @@ function endSessions(current, everywhere, revoke = false) {
   detailEl.scrollTop = 0; tip.style.display = 'none';
   heldChanged(); return true;
 }
+function terminateSessions(targets) {
+  const now = Date.now(), endedIds = new Set([...targets].filter(s => s.who).map(s => String(sidOf(s))));
+  for (let i = sessions.length - 1; i >= 0; i--) if (targets.has(sessions[i])) sessions.splice(i, 1);
+  // Keep the audit history, dropping only traffic scheduled after sign-out.
+  for (let i = events.length - 1; i >= 0; i--) if (events[i].t > now && targets.has(events[i].s)) events.splice(i, 1);
+  if (big && targets.has(big.s)) { big = null; nextBig = now + 8000; }
+  for (let i = F.length - 1; i >= 0; i--) if (F[i].t === 'sess' && endedIds.has(F[i].v)) F.splice(i, 1);
+  return now;
+}
+const siteMenu = document.getElementById('siteMenu'), siteDialog = document.getElementById('siteDialog');
+const siteSlide = document.getElementById('siteSlide'), siteCancel = document.getElementById('siteCancel');
+const siteScope = document.getElementById('siteScope'), siteButton = document.getElementById('siteButton');
+const siteReview = document.getElementById('siteReview');
+const siteTitle = document.getElementById('siteTitle');
+const siteExplanation = document.getElementById('siteExplanation');
+const siteMatrix = document.getElementById('siteMatrix');
+function siteCapabilities(state) {
+  const running = !state.powerOff;
+  const apps = running && !state.maintenance;
+  const upstream = !outboundBlocked(state);
+  const central = !state.offline;
+  return [
+    ['Public site and remote user access', apps && !inboundBlocked(state)],
+    ['Outbound internet and external APIs', upstream],
+    ['Cloud sync, updates and off-site backups', upstream],
+    ['Site-to-site connections', central && !state.isolate],
+    ['Central NetWatch monitoring and control', central],
+    ['Local NetWatch administration', running],
+    ['LAN and Wi-Fi access to apps', apps],
+    ['New local sign-ins', apps && !state.signIns],
+    ['Local processing, storage and recording', running]
+  ];
+}
+function renderSiteMatrix(action) {
+  const next = {...site};
+  if (siteModes[action]) next[action] = !site[action];
+  if (shutdownActions[action]) next.offline = true;
+  if (action === 'powerOff') next.powerOff = true;
+  const after = siteCapabilities(next);
+  const preview = !!action;
+  document.getElementById('siteAfter').hidden = !preview;
+  const body = siteMatrix.tBodies[0];
+  body.replaceChildren();
+  for (const [index,[name,now]] of siteCapabilities(site).entries()) {
+    const row = body.insertRow();
+    row.insertCell().textContent = name;
+    const future = after[index][1];
+    row.classList.toggle('changed', now !== future);
+    for (const allowed of preview ? [now,future] : [now]) {
+      const cell = row.insertCell();
+      cell.textContent = allowed ? 'On' : 'Off';
+      cell.className = allowed ? 'on' : 'off';
+    }
+  }
+  if (action === 'logoutAll') {
+    const row = body.insertRow(0);
+    row.className = 'changed';
+    for (const value of ['Signed-in sessions',siteTargets().targets.size,0]) row.insertCell().textContent = value;
+  }
+}
+function siteTargets() {
+  const targets = new Set(sessions.filter(s => s.who));
+  const users = new Set([...targets].map(s => s.who)).size;
+  const summary = `${targets.size} active session${targets.size === 1 ? '' : 's'} across ${users} user${users === 1 ? '' : 's'}`;
+  return {targets, summary};
+}
+function showSiteResult(title, message) {
+  siteTitle.textContent = title;
+  siteScope.textContent = message;
+  renderSiteMatrix();
+  siteAction = null;
+  siteExplanation.hidden = siteHint.hidden = siteSlide.hidden = true;
+  siteReview.scrollTop = 0;
+  for (const b of siteMenu.querySelectorAll('button')) b.setAttribute('aria-pressed','false');
+  siteCancel.textContent = 'Close';
+  siteCancel.focus();
+}
+const siteModes = {
+  signIns: {
+    labels:['Disable new sign-ins','Enable new sign-ins'],
+    descriptions:['Signed-in devices keep working. New sign-ins and session renewals will stop.',
+      'Allow new sign-ins and session renewals wherever site access is available.'],
+    status:'New sign-ins disabled'
+  },
+  maintenance: {
+    labels:['Enable maintenance mode','End maintenance mode'],
+    descriptions:['Pause application access and new sign-ins. Existing sessions stay signed in. NetWatch remains available.',
+      'Resume application access. Other site restrictions stay in effect.'],
+    status:'Maintenance mode'
+  },
+  inbound: {
+    labels:['Restrict inbound access','Restore inbound access'],
+    descriptions:['End remote sessions and block new connections to public and authenticated services. Site-initiated requests can still receive replies.',
+      'Allow incoming connections again. Remote users must sign in again.'],
+    status:'Inbound access restricted'
+  },
+  outbound: {
+    labels:['Restrict outbound access','Restore outbound access'],
+    descriptions:['Stop site-initiated internet requests, cloud sync, updates and off-site backups. Replies to incoming requests are still allowed.',
+      'Allow site-initiated internet requests and resume upstream services.'],
+    status:'Outbound access restricted'
+  },
+  isolate: {
+    labels:['Isolate site','Lift isolation'],
+    descriptions:['End remote sessions and block inbound, outbound and site-to-site traffic. Central NetWatch keeps its management and monitoring connection. You can lift isolation remotely.',
+      'Return to the previous inbound and outbound settings. Users whose sessions ended must sign in again.'],
+    status:'Site isolated · central NetWatch connected'
+  }
+};
+function renderSiteModes() {
+  const active = [];
+  for (const [key,mode] of Object.entries(siteModes)) {
+    const button = document.getElementById(key);
+    const covered = site.isolate && (key === 'inbound' || key === 'outbound');
+    button.disabled = covered;
+    button.textContent = covered ? (key === 'inbound' ? 'Inbound' : 'Outbound') + ' blocked by isolation' : mode.labels[Number(site[key])];
+    if (site[key]) active.push(mode.status);
+  }
+  document.getElementById('siteStatus').textContent = active.join(' · ');
+}
+let siteAction;
+const offlineSlide = document.getElementById('offlineSlide');
+const siteHint = document.getElementById('siteHint');
+const shutdownActions = {
+  takeOffline: {
+    explanation: 'Disconnect all internet traffic. Remote sessions will end and central NetWatch will lose monitoring and control. Local services keep running.',
+    warning: 'Restore access locally using the site’s LAN or Wi-Fi. No reboot is required.',
+    title: 'Simulated site offline',
+    result: 'Internet disconnected. Central NetWatch has lost contact. Local services and processing continue. A NetWatch agent can restore internet access from the site’s LAN or Wi-Fi.'
+  },
+  powerOff: {
+    explanation: 'Every server at this site will shut down. All local and remote sessions will end. Local access and processing will stop, interrupting any jobs in progress.',
+    warning: 'Someone on site will need to power the servers back on.',
+    title: 'Simulated site powered off',
+    result: 'All servers are off. Local and remote access and processing have stopped.'
+  }
+};
+const siteWarning = document.getElementById('siteWarning');
+function resetSiteReview() {
+  cancelSiteHold();
+  siteAction = null;
+  siteDialog.classList.remove('reviewing');
+  for (const b of siteMenu.querySelectorAll('button')) b.setAttribute('aria-pressed','false');
+  siteTitle.textContent = 'Current access';
+  siteScope.textContent = siteTargets().summary;
+  siteExplanation.textContent = 'Select an action to preview its effect across the site, including sessions outside your filters.';
+  siteExplanation.hidden = false;
+  siteHint.hidden = siteSlide.hidden = offlineSlide.hidden = siteWarning.hidden = true;
+  siteCancel.textContent = 'Close';
+  renderSiteMatrix();
+  siteReview.scrollTop = 0;
+}
+siteButton.onclick = () => {
+  resetSiteReview();
+  siteDialog.showModal();
+  siteMenu.scrollTop = 0;
+};
+document.getElementById('siteBack').onclick = () => {
+  const previous = siteMenu.querySelector('[aria-pressed=true]');
+  resetSiteReview();
+  previous?.focus();
+};
+siteMenu.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  cancelSiteHold();
+  siteDialog.classList.add('reviewing');
+  for (const b of siteMenu.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b === button));
+  siteAction = button.id;
+  const {targets, summary} = siteTargets();
+  const mode = siteModes[siteAction];
+  const shutdown = shutdownActions[siteAction];
+  siteTitle.textContent = button.textContent + '?';
+  renderSiteMatrix(siteAction);
+  siteScope.textContent = siteAction === 'logoutAll' ? 'This will end ' + summary + '.' : 'Site-wide · ' + summary;
+  siteExplanation.textContent = mode ? mode.descriptions[Number(site[siteAction])] : shutdown?.explanation ?? 'All devices will require a new login, including those outside your filters. Previous requests and alerts stay in the history.';
+  if (shutdown) {
+    siteWarning.textContent = shutdown.warning;
+    offlineSlide.querySelector('span').textContent = '2 · ' + button.textContent;
+    offlineSlide.setAttribute('aria-label', 'Step 2. ' + button.textContent + '. Slide right or hold Space or Enter for 2 seconds.');
+  }
+  siteWarning.hidden = !shutdown;
+  siteTitle.setAttribute('aria-describedby', shutdown ? 'siteScope siteExplanation siteWarning' : 'siteScope siteExplanation');
+  siteSlide.disabled = false;
+  offlineSlide.hidden = !shutdown;
+  offlineSlide.inert = true;
+  offlineSlide.disabled = true;
+  siteHint.textContent = shutdown
+    ? 'Slide each control in order or hold Space or Enter for 2 seconds on each.'
+    : 'Slide right to confirm or hold Space or Enter for 2 seconds.';
+  const label = shutdown ? '1 · I understand' : mode ? 'Slide to confirm' : 'Slide to log out';
+  siteSlide.querySelector('span').textContent = label;
+  siteSlide.setAttribute('aria-label', label + ' or hold Space or Enter for 2 seconds');
+  siteExplanation.hidden = siteHint.hidden = siteSlide.hidden = false;
+  siteCancel.textContent = 'Cancel';
+  siteReview.scrollTop = 0;
+  if (matchMedia('(max-width:720px)').matches) siteTitle.focus({preventScroll:true});
+  if (!targets.size && siteAction === 'logoutAll') showSiteResult('No active sessions', 'Everyone is already signed out.');
+});
+function confirmSiteAction(slider) {
+  if (!siteDialog.open || slider.hidden || slider.disabled || site.offline) return;
+  cancelSiteHold();
+  const shutdown = shutdownActions[siteAction];
+  if (shutdown && slider === siteSlide) {
+    siteSlide.disabled = true;
+    siteSlide.querySelector('span').textContent = '1 · Acknowledged';
+    offlineSlide.inert = false;
+    offlineSlide.disabled = false;
+    siteHint.textContent = 'Step 1 complete. Slide the second control or hold Space or Enter for 2 seconds.';
+    offlineSlide.scrollIntoView({block:'nearest'});
+    return;
+  }
+  const label = document.getElementById(siteAction).textContent;
+  if (shutdown) {
+    if (slider !== offlineSlide || !siteSlide.disabled) return;
+    site.offline = true;
+    pausePlayback(false);
+    terminateSessions(new Set(siteAction === 'powerOff' ? sessions : sessions.filter(external)));
+    logAction('Site', label, shutdown.result);
+    document.getElementById('offlineTitle').textContent = shutdown.title;
+    document.getElementById('offlineResult').textContent = shutdown.result;
+    siteDialog.close();
+    document.body.classList.add('offline');
+    const page = document.getElementById('offlinePage');
+    page.hidden = false;
+    page.focus();
+    return;
+  }
+  if (siteAction === 'logoutAll') {
+    const {targets, summary} = siteTargets();
+    if (!targets.size) return showSiteResult('No active sessions', 'Everyone is already signed out.');
+    terminateSessions(targets);
+    logAction('All users', label, 'Ended ' + summary + '.');
+    showSiteResult('Everyone signed out', 'Ended ' + summary + '. All devices require a new login.');
+  } else {
+    site[siteAction] = !site[siteAction];
+    if (['inbound','isolate'].includes(siteAction) && inboundBlocked(site)) terminateSessions(new Set(sessions.filter(external)));
+    document.getElementById('signNote').textContent = loginPaused() ? 'Sign-ins unavailable' : inboundBlocked(site) ? 'Local sign-in only' : 'one person, now';
+    renderSiteModes();
+    const result = document.getElementById('siteStatus').textContent || 'Normal site access restored.';
+    logAction('Site', label, result);
+    showSiteResult('Site access updated', result);
+  }
+  heldChanged(); renderSessions(); renderDetail();
+}
+siteCancel.onclick = () => siteDialog.close();
+// Override the component's instant keyboard activation for this site-wide action.
+let siteHoldTimer;
+function cancelSiteHold() {
+  clearTimeout(siteHoldTimer);
+  siteSlide.classList.remove('holding');
+  offlineSlide.classList.remove('holding');
+}
+for (const slider of [siteSlide, offlineSlide]) {
+  slider.addEventListener('slide', () => confirmSiteAction(slider));
+  slider.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.repeat || slider.hidden || slider.disabled) return;
+    cancelSiteHold();
+    slider.classList.add('holding');
+    siteHoldTimer = setTimeout(() => confirmSiteAction(slider), 2000);
+  }, true);
+  slider.addEventListener('keyup', cancelSiteHold);
+  slider.addEventListener('focusout', cancelSiteHold);
+}
+window.addEventListener('blur', cancelSiteHold);
+siteDialog.addEventListener('close', () => { cancelSiteHold(); if (!site.offline) siteButton.focus(); });
 const activeDetail = () => sessions.find(s => s.who && s.id === detailSid);
 document.getElementById('dEnd').addEventListener('click', () => endSessions(activeDetail(), false));
 document.getElementById('dEndAll').addEventListener('click', () => endSessions(activeDetail(), true));
 document.getElementById('dLogin').addEventListener('click', () => {
   if (!signedOut) return;
+  if (loginPaused() || (inboundBlocked(site) && external(signedOut))) { dResult.textContent = 'Sign-in unavailable under the current site restrictions.'; return; }
   if (signedOut.person.suspended) { dResult.textContent = 'Account suspended. Restore the account in Action history before signing in.'; return; }
   const now = Date.now(), fresh = [];
   const s = newSession(signedOut.person, signedOut.src, now, fresh, signedOut);
@@ -2956,8 +3406,8 @@ cv.addEventListener('pointermove', e => {
   else if (who) { const ps = [...who.places.values()].map(p => ({ ...p, n: p.ss.filter(inViewport).length })).filter(p => p.n), apps = [...who.apps.keys()].map(id => byId[id].label).join(', ');
     const [rn, rs] = perMin(who.sk, Date.now()), [bn, bsl] = perSec(who.sk, Date.now()), big = biggestOf(who.sk);
     showTip(mx, my, `${who.label}${dot ? " · " + dot.net.name : ""} · downloading ${fmtRate(bn)} now, ${fmtRate(bsl)} lately${big ? ` · most in the last minute: ${big}` : ''} · ${Math.round(rn)} requests a minute now, ${Math.round(rs)} lately · ${ps.reduce((n, p) => n + p.n, 0)} sessions from ${ps.map(x => x.src.city + ' (' + x.n + ')').join(' and ')}` +
-      (who.two && ps.length > 1 ? ` at once, ${Math.round(km(ps[0].src, ps[ps.length - 1].src))} km apart` : '') + (alerts.has(who.sk) ? ` · ALERT: ${alerts.get(who.sk).n} matches, right-click to dismiss` : '') + (who.gone ? ' · no session now' : '') + ` · ${apps} · click to ${hasF('person', who.label) ? 'take it off' : 'filter by it'}, Ctrl-click to add it`); }
-  else if (g && g.bs[0].gone) showTip(mx, my, `${g.bs[0].label} · no requests now · ALERT: ${(alerts.get(g.key) || {}).n || 0} matches, right-click to dismiss`);
+      (who.two && ps.length > 1 ? ` at once, ${Math.round(km(ps[0].src, ps[ps.length - 1].src))} km apart` : '') + (alerts.has(who.sk) ? ` · ALERT: ${alerts.get(who.sk).action==='alarm'?'Virus signature detected':alerts.get(who.sk).n+' matches, right-click to dismiss'}` : '') + (who.gone ? ' · no session now' : '') + ` · ${apps} · click to ${hasF('person', who.label) ? 'take it off' : 'filter by it'}, Ctrl-click to add it`); }
+  else if (g && g.bs[0].gone) showTip(mx, my, `${g.bs[0].label} · no requests now · ALERT: ${alerts.get(g.key)?.action==='alarm'?'Virus signature detected':(alerts.get(g.key)?.n || 0)+' matches, right-click to dismiss'}`);
   else if (g) { const net = g.bs[0].net, here = sessions.filter(s => !s.who && visibleSession(s) && 'a:' + anonGroup(s) === g.key), cities = [...new Set(here.map(s => s.src.city))];
     const refused = here.filter(s => s.outcome === 'deny').length, addrs = new Set(here.map(s => s.ip)).size;
     showTip(mx, my, `${g.bs[0].label} · ${KIND_WORD[net.kind]} · downloading ${fmtRate(perSec(g.key, Date.now())[0])} now · ${Math.round(g.rpm)} requests a minute now, ${Math.round(g.slow)} lately · ${here.length} requests in the last ${REQ_TTL / 1000} s, not signed in, from ${addrs} ${addrs === 1 ? 'address' : 'addresses'} in ${cities.join(', ')}` + (refused ? ` · ${refused} denied` : '') + ` · click to ${hasF('net', g.key) ? 'take it off' : 'filter by it'}, Ctrl-click to add it`); }
@@ -3147,7 +3597,7 @@ function sessionGroup({who, devices, newest, ...metrics}, stats, frame, matching
     <td>${frame ? '' : '<button class="manage">Actions…</button>'}</td></tr>`).join('');
 }
 function accessState(s) {
-  return [s.person.suspended && 'Account suspended', s.mfa && 'MFA required', s.onlyApp && byId[s.onlyApp].label + ' only',
+  return [site.maintenance && 'Maintenance mode', s.person.suspended && 'Account suspended', s.mfa && 'MFA required', s.onlyApp && byId[s.onlyApp].label + ' only',
     s.throttled && 'Throttled', s.flag && '⚑ Flagged'].filter(Boolean).join(' · ') || 'Standard';
 }
 function renderSessions() {
@@ -3249,6 +3699,7 @@ function viewHash(view) {
   return '#' + ['view=' + view, ...options].join('&');
 }
 function navigate() {
+  if (site.offline) return;
   setAlertMenu(false);
   const view = new URLSearchParams(location.hash.slice(1)).get('view');
   const selected = navLinks.find(link => link.dataset.view === view) || navLinks[0];
@@ -4081,14 +4532,14 @@ function renderRows(fresh) {
   tbody.innerHTML = rows.slice(start, start+logPageSize).map((e, i) => { const s = e.s;
     const key = swarmKey(s);
     const hits = !logSnapshot && counted.get(e);
-    const action = hits && watches.find(w=>raisesAlert(w) && hits.has(w.id) &&
+    const action = e.transfer ? 'alarm' : hits && watches.find(w=>raisesAlert(w) && hits.has(w.id) &&
       held.get(holdId(s,w))?.by.get(w.id)?.first <= e.t)?.act;
     const cls = [fresh && i === 0 ? 'new' : '', hasF('person', s.who) ? 'pk' : '',
-      action === 'warning' ? 'ww' : action || marks.has(key) ? 'wm' : notes.has(key) ? 'wn' : ''].join(' ').trim();
+      action === 'alarm' ? 'alarm' : action === 'warning' ? 'ww' : action || marks.has(key) ? 'wm' : notes.has(key) ? 'wn' : ''].join(' ').trim();
     return `<tr${cls ? ` class="${cls}"` : ''}><td>${logSnapshot?.generated ? dateTime(e.t) : hhmmss(e.t)}</td><td>${esc(s.src.city)}, ${esc(s.src.cc)}</td><td>${esc(s.ip)} <span class="note">· AS${s.net.asn} ${esc(s.net.name)}</span></td>` +
     `<td>${s.who ? `<button class="who" data-who="${esc(s.who)}" title="${hasF('person', s.who) ? 'Take' : 'Add'} ${esc(s.who)} ${hasF('person', s.who) ? 'off' : 'to'} the filters">${esc(s.who)}</button> · ${esc(s.device)}` : '—'}</td>` +
     `<td>${esc(requestHost(e))}</td><td><code>${esc(maskedPath(e))}</code></td><td class="num">${fmtB(bytesOf(e))}</td><td>${e.outcome !== 'deny' ? esc(where(e.svc)) : '—'}</td>` +
-    `<td><obc-tag label="${esc(outcomeLabel(e))}" color="${e.blocked ? 'red' : e.outcome === 'user' ? 'green' : 'gray'}" size="small"></obc-tag>${action ? ` <obc-tag label="⚑ ${action}" color="${action === 'warning' ? 'orange' : 'yellow'}" size="small"></obc-tag>` : ''}${marks.has(swarmKey(s)) ? ` <obc-tag label="${esc('★ ' + [...marks.get(swarmKey(s))].map(id => (watches.find(w => w.id === id) || {}).label).filter(Boolean).join(', '))}" color="yellow" size="small"></obc-tag>` : ''}${notes.has(swarmKey(s)) ? ` <obc-tag label="${esc('● ' + [...notes.get(swarmKey(s))].map(id => (watches.find(w => w.id === id) || {}).label).filter(Boolean).join(', '))}" color="teal" size="small"></obc-tag>` : ''}</td></tr>`; }).join('');
+    `<td><obc-tag label="${esc(outcomeLabel(e))}" color="${e.blocked ? 'red' : e.outcome === 'user' ? 'green' : 'gray'}" size="small"></obc-tag>${action ? ` <obc-tag label="${action==='alarm'?'Virus · '+esc(e.transfer.direction):'⚑ '+action}" color="${action==='alarm'?'red':action === 'warning' ? 'orange' : 'yellow'}" size="small"></obc-tag>` : ''}${marks.has(swarmKey(s)) ? ` <obc-tag label="${esc('★ ' + [...marks.get(swarmKey(s))].map(id => (watches.find(w => w.id === id) || {}).label).filter(Boolean).join(', '))}" color="yellow" size="small"></obc-tag>` : ''}${notes.has(swarmKey(s)) ? ` <obc-tag label="${esc('● ' + [...notes.get(swarmKey(s))].map(id => (watches.find(w => w.id === id) || {}).label).filter(Boolean).join(', '))}" color="teal" size="small"></obc-tag>` : ''}</td></tr>`; }).join('');
   logNote.textContent = logSnapshot?.generated ? 'Generated examples only. Timeline totals are estimates.' : logSnapshot ? 'Click a name to filter this snapshot.' : (zoom > 1 || sz > 1 ? 'Filtered by the zoomed view. ' : '') + (F.length ? `Requests matching the filters: ${F.map(f => FWORD[f.t] + ' ' + f.label).join(', ')}. ` : '') + 'Click a name to add it to the filters. Simulated sessions. Addresses, networks and AS numbers are made up, from the ranges kept for documentation and benchmarking.';
 }
 function readouts() {
@@ -4149,6 +4600,8 @@ function setLoad(users, rate, hours, seed) {
   document.getElementById('loadSummary').textContent = ' · ' + summary.join(' · ');
 }
 function restartLoad(users, rate, hours, seed = scenarioSeed) {
+  site.signIns = site.maintenance = site.inbound = site.outbound = site.isolate = false;
+  renderSiteModes();
   historyProfile = null;
   clearTimeSelection();
   setLoad(users, rate, hours, seed);
@@ -4180,6 +4633,7 @@ document.getElementById('loadDefault').addEventListener('click', () => restartLo
   }
   setLoad(validValue(loadFields.users, count?.[1]), validValue(loadFields.rate, params.get('rate')), validValue(loadFields.hours, params.get('hours')), validValue(loadFields.seed, params.get('seed')));
 }
+renderSiteModes();
 populate(); fillWhoList(); loadHeld(); scanWatches('rescan');
 if (/[#&]scan\b/.test(location.hash)) { scanOn = true; scanFrom = Date.now(); for (const c of document.querySelectorAll('[data-flip="scan"] obc-filter-chip')) c.checked = c.dataset.v === 'on'; }
 { const m = /follow=([^&]+)/.exec(location.hash); if (m) for (const n of decodeURIComponent(m[1]).split(',')) if (people.some(p => p.name === n)) F.push({ t: 'person', v: n, label: n });
@@ -4210,8 +4664,9 @@ window.netwatch = { locate: city => { const c = SOURCES.find(x => x.city === cit
   swarmZoom: (mx, my, f) => swarmZoomAt(mx, my, f), hitAt: (mx, my) => ({ person: !!personAt(mx, my), dot: !!dotAt(mx, my), net: !!swarmNet(mx, my), place: (placeAt(mx, my) || {}).city, globe: onGlobe(mx, my), swarm: inSwarm(mx, my), V: swarmBox(), H, RX0, VR }), swarmView: () => ({ sz, sox, soy, V: swarmV }),
   open: id => { let n = tree.get(id); const ids = []; while (n) { ids.unshift(n.id); n = tree.get(n.parent); } for (const x of ids) if (tree.get(x).kids.length && tree.get(x).kind !== 'container') open.add(x); renderTree(); },
   blocks: () => blocks.map(b => ({ label: b.label, re: b.re, n: b.n, allow: [...b.allow] })), requests: () => accessReqs.map(r => ({ ...r })),
-  state: () => ({ filters: F.map(f => ({ ...f })), mode: fMode, open: [...open], rules: rules.map(r => ({ ...r })), watches: watches.map(w => ({ id: w.id, epl:w.epl, act:w.act, keep:keepOf(w), on:w.on, n:watchCount(w), matches:w.query?.matches, pending:w.query?.pending.size })), marked: [...marks.keys()], noted: [...notes.keys()], hidden: [...hidden.keys()], alerts: [...activeAlerts.values()].map(a => ({ action:a.action, key: a.key, label: a.label, n: a.n, sample: a.sample, ends: a.ends })) }) };
+  state: () => ({ filters: F.map(f => ({ ...f })), mode: fMode, open: [...open], rules: rules.map(r => ({ ...r })), watches: watches.map(w => ({ id: w.id, epl:w.epl, act:w.act, keep:keepOf(w), on:w.on, n:watchCount(w), matches:w.query?.matches, pending:w.query?.pending.size })), marked: [...marks.keys()], noted: [...notes.keys()], hidden: [...hidden.keys()], alerts: [...activeAlerts.values()].map(a => ({ action:a.action, onMap:alerts.get(a.key)===a, key: a.key, label: a.label, n: a.n, sample: a.sample, ends: a.ends })) }) };
 setInterval(() => {
+  if (site.offline) return;
   churn(); scanWatches(); saveHeld();
   if (!snapshot) { treeStats(); rebuild(); }
   if (overview.hidden) {
@@ -4220,9 +4675,10 @@ setInterval(() => {
   } else if (!snapshot) { renderDetail(); renderTree(); }
   renderRows(true); readouts(); ruleCounts(); renderAlerts();
 }, 700);
-setInterval(renderSessions, 1000);
+setInterval(() => { if (!site.offline) renderSessions(); }, 1000);
 let last = performance.now();
 (function frame(t) {
+  if (site.offline) return;
   if (playback) advancePlayback(t);
   if (snapshot && !overview.hidden) replayPulses(snapshot);
   if (!snapshot && !overview.hidden && !drag && !reduce && zoom === 1 && !hover) rotLon += (t - last) * 0.0025; last = t;   // still while zoomed or hovered

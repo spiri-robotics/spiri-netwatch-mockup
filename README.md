@@ -97,7 +97,7 @@ choose a duration from one minute to one year. **Latest** returns to the running
   around that point. Near the boundaries the window shifts to stay inside the available history.
   The shaded band marks the part of that two-minute view visible on the ruler.
   Drag the ruler or handle to scrub or use the arrow keys and **−1 s** / **+1 s** buttons to step by one second. The background simulation keeps running.
-- **Events** uses the Rules palette at every zoom level. Yellow diamonds indicate alerts, orange diamonds indicate warnings,
+- **Events** uses the Rules palette at every zoom level. Red diamonds indicate alarms, yellow diamonds indicate alerts, orange diamonds indicate warnings,
   green diamonds indicate notices and blue circles indicate access requests. Groups retain all their event colors.
   Notices stay informational and do not raise the bell count. Denied traffic uses neutral stripes in the chart.
   Nearby markers group together. Select a marker to see the issue times and jump to an individual alert.
@@ -122,12 +122,42 @@ These examples do not feed into rules or live counts.
 ## Rules, alerts and actions
 
 The left sidebar opens Overview, Sessions, Alerts, Rules, Connection log, Action history and Simulation.
+Open **Site actions** beside Alerts to review current access. Select an action to compare
+**Now** and **After**. Highlighted rows show what changes. **Log everyone out everywhere**
+includes sessions outside the current view.
+Slide right or hold Space or Enter on the slider for two seconds to confirm. Action history
+records the result. Use **Simulation → Sign someone in** to simulate a fresh login.
+
+The same dialog can disable new sign-ins or enable maintenance mode.
+**Restrict inbound access** ends remote sessions and keeps office access available.
+**Restrict outbound access** limits site-initiated internet requests while allowing replies.
+**Isolate site** blocks both directions and site-to-site traffic, preserving central NetWatch
+monitoring and management. Lifting isolation restores the previous inbound and outbound
+settings. The access preview models upstream services and site-to-site connections.
+The traffic generator simulates client requests only.
+
+**Take site offline** disconnects all inbound and outbound internet traffic, including
+central NetWatch. Local services, processing, LAN and Wi-Fi remain available. An agent
+can lift isolation from the local network without rebooting the servers.
+**Power off site** simulates shutting down every server, ending local and remote access
+and stopping local processing. Taking the site offline and powering it off each require
+two separate slides. Canceling or switching actions resets both steps. The offline screen
+replaces the dashboard until you refresh the browser to restart the simulation.
+All site controls are local to the current simulation run.
+
 Use the top-left menu or Collapse sidebar to switch between labels and an icon rail.
 Drag either vertical divider in Overview to resize the adjacent columns. The browser remembers the proportions.
 You can also focus a divider and use the arrow keys (hold Shift for larger steps), Home or End.
 Double-click either divider or press Enter on it to reset all three columns.
 Overview opens by default and contains the graphs and filters. Simulation holds the load presets,
 custom settings, display options and traffic controls. Switching views keeps the simulation running.
+
+Under **Simulation → Virus signature**, choose **Simulate upload** or **Simulate download**.
+Each click issues a separate red alarm with the user, IP address, direction, filename and simulated signature.
+The map highlight lasts one minute. **ACK** silences the notification and keeps the alarm in **Alerts**
+through simulation restarts and reloads. Only **Rules → Reset to defaults** clears these alarms along
+with the rest of the saved demo settings. You can edit the alarm message. The rule stays enabled.
+The demo generates metadata only. It never transfers or scans files and needs no storage integration.
 
 Sessions groups signed-in clients by user. Expand a user to see their matching sessions or use **User actions**
 to manage the whole account. Search by person, session, address, city or network. Pages contain up to 25 users.
@@ -284,7 +314,9 @@ features such as joins, windows and aggregations are outside the demo.
 
 Run `node --test tests/rules.cjs` to check filters and timing. With Playwright
 and Chromium installed, `node tests/themes.cjs` checks chart and navigation
-colors across the four OpenBridge themes. Set `CHROMIUM_PATH` to use a local
+colors across the four OpenBridge themes. Use `node tests/signatures.cjs` to check transfer alarms,
+acknowledgment and map expiry. Run `node tests/site-actions.cjs` to check site controls,
+two-step offline confirmation and recovery. Set `CHROMIUM_PATH` to use a local
 Chromium executable. The demo itself has no Playwright dependency.
 
 ## Run it

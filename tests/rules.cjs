@@ -84,3 +84,14 @@ test('message fields are stream specific and substitutions are plain text',()=>{
     assert.throws(()=>rules.compileMessage(invalid,'SessionPairEvent'));
   assert.equal(rules.compileMessage('{{username}} · {{ip}}','RequestEvent')({}),'anonymous · unknown');
 });
+test('signature rule uses the transfer verdict and captures both directions',()=>{
+  const rule=rules.signatureRule;
+  const q=rules.compile(rule.epl), format=rules.compileMessage(rule.message,q.stream);
+  const row={username:'sam',ip:'192.0.2.5',filename:'report.zip',signature:'Demo.TestSignature'};
+  assert(!q.test({...row,eventType:'request'}));
+  for (const direction of ['upload','download']) {
+    const event={...row,direction,eventType:'virus_detected'};
+    assert(q.test(event));
+    assert.equal(format(event),direction+' · report.zip · sam (192.0.2.5) · Demo.TestSignature');
+  }
+});
