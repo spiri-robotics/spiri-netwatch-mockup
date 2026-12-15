@@ -169,3 +169,45 @@ test('site controls are reversible and offline requires two separate slides befo
   assert.match(await page.innerText('#sessionCount'),/50 users/);
   assert.deepEqual(errors,[]);
 });
+
+test('site action targets stay fixed and disabled capabilities explain their status', async t => {
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(4500);
+  await page.goto(pathToFileURL(resolve(__dirname,'../index.html')).href+'#view=simulation');
+  const bounds = id=>page.locator('#'+id).boundingBox();
+  for (const width of [1024,375]) {
+    await page.setViewportSize({width,height:640});
+    await page.click('#siteButton');
+    const modal = await bounds('siteDialog'), cancel = await bounds('siteCancel');
+    await page.click('#inbound');
+    const slider = await bounds('siteSlide');
+    if (width < 720) await page.click('#siteBack');
+    await page.click('#takeOffline');
+    assert.deepEqual(await bounds('siteDialog'),modal);
+    assert.deepEqual(await bounds('siteCancel'),cancel);
+    assert.deepEqual(await bounds('siteSlide'),slider);
+    const scroll = await page.locator('#siteDetails').evaluate(el=>{
+      el.scrollTop=el.scrollHeight;
+      return el.scrollTop;
+    });
+    assert.ok(scroll>0);
+    assert.deepEqual(await bounds('siteSlide'),slider);
+    await page.click('#siteCancel');
+  }
+  await page.setViewportSize({width:1200,height:800});
+  await page.click('#siteButton');
+  const before = await bounds('takeOffline');
+  await page.click('#isolate');
+  await page.locator('#siteSlide [role=button]').focus();
+  await page.keyboard.down('Enter');
+  await page.waitForSelector('#siteSlide',{state:'hidden'});
+  await page.keyboard.up('Enter');
+  assert.deepEqual(await bounds('takeOffline'),before);
+  for (const id of ['inbound','outbound']) {
+    assert.ok(await page.isDisabled('#'+id));
+    assert.match(await page.innerText('#'+id),/Blocked by isolation/);
+  }
+  assert.match(await page.getAttribute('#siteButton','aria-label'),/Site isolated/);
+});

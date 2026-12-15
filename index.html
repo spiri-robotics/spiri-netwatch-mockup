@@ -439,37 +439,60 @@ main{padding:8px;overflow:auto;display:block;container:workspace / inline-size}
 #siteButton,#siteMenu button{display:flex;align-items:center;gap:8px;background:transparent;border:none;color:inherit;font:inherit;cursor:pointer;white-space:nowrap;padding:0 12px;min-height:44px;border-radius:6px}
 #siteButton:hover,#siteMenu button:hover{background:var(--normal-hover-background-color)}
 #siteCancel{padding:8px 18px;background:var(--normal-enabled-background-color);color:var(--on-normal-active-color);border:1px solid var(--normal-enabled-border-color);border-radius:6px;font:inherit;cursor:pointer}
-#siteDialog{width:min(940px,96vw);max-height:94dvh;padding:0;font-size:14px}
+#siteDialog{width:min(940px,96vw);height:min(728px,94dvh);max-height:94dvh;overflow:hidden;padding:0;font-size:14px}
 #siteDialog[open]{display:flex;flex-direction:column}
-#siteDialog header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid var(--border-divider-color);gap:10px}
+#siteDialog header{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid var(--border-divider-color);gap:10px}
 #siteDialog header h2{font-size:18px}
 #siteDialog header .note{margin-right:auto}
-#siteCancel{min-height:40px}
-#siteBody{flex:1;display:grid;grid-template-columns:274px minmax(0,1fr);min-height:0}
-#siteMenu,#siteReview{overflow:auto;overscroll-behavior:contain}
+#siteCancel{min-height:40px;width:90px;flex:none}
+#siteBody{flex:1;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:274px minmax(0,1fr);min-height:0}
+#siteMenu,#siteDetails{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+#siteReview{display:flex;flex-direction:column;min-height:0}
+#siteDetails{flex:1;min-height:0}
+#siteControls{flex:none;display:grid;grid-template-rows:auto calc(var(--ui-components-slide-button-touch-target-size) + 20px) 40px;padding:4px 18px 10px;border-top:1px solid var(--border-divider-color)}
+#siteControls:has(#siteSlide[hidden]){display:none}
+#siteControls #siteHint{grid-row:3;align-self:center;font-size:12px;line-height:18px;margin:4px 0 0}
+#siteSlide{grid-row:1}
+#offlineSlide{grid-row:2}
+#siteControls:has(#offlineSlide[hidden]) #siteHint{grid-row:2/4;align-self:start;padding-top:12px}
+@media(max-height:480px){
+  #siteReview{overflow:auto;overscroll-behavior:contain}
+  #siteDetails{flex:none;overflow:visible}
+}
+
 #siteMenu{padding:6px 10px 18px;background:var(--container-section-color);border-right:1px solid var(--border-divider-color)}
 #siteMenu h3{font-size:12px;font-weight:600;color:var(--element-neutral-color);margin:15px 10px 4px}
 #siteMenu button{width:100%;justify-content:space-between;gap:4px;white-space:normal;text-align:left;padding:6px 10px}
 #siteMenu button::after{content:"›";font-size:18px}
 #siteMenu button[aria-pressed=true]{background:var(--selected-enabled-background-color);color:var(--on-selected-active-color)}
-#siteMenu button:disabled{opacity:.55;cursor:default}
-#siteReview{padding:18px 22px}
+#siteMenu button:disabled{color:var(--element-neutral-color);cursor:default}
+#siteMenu button:disabled::after{content:""}
+#siteMenu button:disabled:hover{background:none}
+#siteMenu button[data-mode]{display:grid;grid-template-columns:1fr auto;grid-template-rows:21px 18px;gap:0 4px;padding-block:7px}
+#siteMenu button[data-mode]::after{grid-area:1/2/3/3}
+#siteMenu small{font-size:12px;color:var(--element-neutral-color)}
+#siteMenu [aria-pressed=true] small{color:inherit}
+#siteMenu [data-restricted] small{font-weight:600}
+#siteMenu [data-restricted] small::before,#siteButton[data-restricted]::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--alert-warning-color)}
+#siteMenu [data-restricted] small::before{margin-right:6px}
+#siteButton{position:relative}
+#siteButton[data-restricted]::after{position:absolute;top:7px;left:28px;outline:2px solid var(--container-background-color)}
+#siteDetails{padding:18px 22px}
 #siteReview p{margin:6px 0}
 #siteReview #siteScope{color:var(--element-neutral-color);font-size:13px}
 #siteReview #siteWarning{padding:6px 10px;border-left:3px solid var(--border-outline-color)}
 #siteMatrix{margin:12px 0;font-size:13px}
 #siteMatrix :is(td,th){padding:5px 8px;white-space:normal;position:static}
 #siteMatrix :is(td,th):not(:first-child){text-align:right;width:90px;white-space:nowrap}
-#siteMatrix .off{color:var(--element-neutral-color)}
+#siteMatrix .off{font-weight:600;color:var(--element-active-color)}
 #siteMatrix .on::before{content:"✓ ";color:var(--nw-notice-color)}
-#siteMatrix .off::before{content:"– "}
+#siteMatrix .off::before{content:"× ";color:var(--element-neutral-color)}
 #siteMatrix .changed{background:color-mix(in srgb,var(--element-active-enhanced-color) 11%,transparent);font-weight:600}
 #siteMatrix .changed td:last-child{color:var(--element-active-enhanced-color)}
 #siteBack{display:none}
-@media(min-width:721px){#siteDialog{height:min(728px,94dvh)}}
 @media(min-width:721px) and (max-height:820px){
   #siteDialog{height:min(660px,94dvh)}
-  #siteReview{padding:10px 18px}
+  #siteDetails{padding:10px 18px}
   #siteMatrix{margin:6px 0}
   #siteMatrix :is(td,th){padding:3px 8px}
   #siteReview p{margin:4px 0}
@@ -480,7 +503,7 @@ main{padding:8px;overflow:auto;display:block;container:workspace / inline-size}
   #siteBody{grid-template-columns:1fr}
   #siteDialog:not(.reviewing) #siteReview,#siteDialog.reviewing #siteMenu{display:none}
   #siteBack{display:block;border:0;background:none;color:var(--element-active-enhanced-color);font:inherit;cursor:pointer;padding:6px 0 14px}
-  #siteReview{padding:10px}
+  #siteDetails{padding:10px}
   #siteMatrix :is(td,th):not(:first-child){width:62px;padding-inline:4px}
 }
 #offlineSlide:not([hidden]):not([inert]){
@@ -557,17 +580,21 @@ body.offline > :not(#offlinePage){display:none!important}
     </div>
     <div id="siteReview" role="region" aria-labelledby="siteTitle">
       <button id="siteBack">‹ All actions</button>
-      <h2 id="siteTitle" tabindex="-1">Current access</h2>
-      <p id="siteScope" role="status"></p>
-  <p id="siteExplanation"></p>
-  <p id="siteWarning" hidden></p>
-  <table id="siteMatrix" aria-label="Site access">
-    <thead><tr><th>Capability</th><th>Now</th><th id="siteAfter">After</th></tr></thead>
-    <tbody></tbody>
-  </table>
-  <p class="note" id="siteHint" role="status"></p>
-  <obc-slide-button id="siteSlide" aria-label="Slide to log everyone out or hold Space or Enter for 2 seconds"><span slot="label">Slide to log out</span></obc-slide-button>
-  <obc-slide-button id="offlineSlide" hidden aria-label="Step 2. Slide to take site offline or hold Space or Enter for 2 seconds"><span slot="label">2 · Take site offline</span></obc-slide-button>
+      <div id="siteDetails">
+        <h2 id="siteTitle" tabindex="-1">Current access</h2>
+        <p id="siteScope" role="status"></p>
+        <p id="siteExplanation"></p>
+        <p id="siteWarning" hidden></p>
+        <table id="siteMatrix" aria-label="Site access">
+          <thead><tr><th>Capability</th><th>Now</th><th id="siteAfter">After</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="siteControls">
+        <obc-slide-button id="siteSlide"><span slot="label"></span></obc-slide-button>
+        <obc-slide-button id="offlineSlide" hidden><span slot="label"></span></obc-slide-button>
+        <p class="note" id="siteHint" role="status"></p>
+      </div>
     </div>
   </div>
 </dialog>
@@ -3083,6 +3110,7 @@ const siteMenu = document.getElementById('siteMenu'), siteDialog = document.getE
 const siteSlide = document.getElementById('siteSlide'), siteCancel = document.getElementById('siteCancel');
 const siteScope = document.getElementById('siteScope'), siteButton = document.getElementById('siteButton');
 const siteReview = document.getElementById('siteReview');
+const siteDetails = document.getElementById('siteDetails');
 const siteTitle = document.getElementById('siteTitle');
 const siteExplanation = document.getElementById('siteExplanation');
 const siteMatrix = document.getElementById('siteMatrix');
@@ -3142,37 +3170,42 @@ function showSiteResult(title, message) {
   renderSiteMatrix();
   siteAction = null;
   siteExplanation.hidden = siteHint.hidden = siteSlide.hidden = true;
-  siteReview.scrollTop = 0;
+  siteDetails.scrollTop = siteReview.scrollTop = 0;
   for (const b of siteMenu.querySelectorAll('button')) b.setAttribute('aria-pressed','false');
   siteCancel.textContent = 'Close';
   siteCancel.focus();
 }
 const siteModes = {
   signIns: {
+    name:'New sign-ins', states:['Enabled','Disabled'],
     labels:['Disable new sign-ins','Enable new sign-ins'],
     descriptions:['Signed-in devices keep working. New sign-ins and session renewals will stop.',
       'Allow new sign-ins and session renewals wherever site access is available.'],
     status:'New sign-ins disabled'
   },
   maintenance: {
+    name:'Maintenance mode', states:['Off','Active · apps disabled'],
     labels:['Enable maintenance mode','End maintenance mode'],
     descriptions:['Pause application access and new sign-ins. Existing sessions stay signed in. NetWatch remains available.',
       'Resume application access. Other site restrictions stay in effect.'],
     status:'Maintenance mode'
   },
   inbound: {
+    name:'Inbound access', states:['Allowed','Blocked'],
     labels:['Restrict inbound access','Restore inbound access'],
     descriptions:['End remote sessions and block new connections to public and authenticated services. Site-initiated requests can still receive replies.',
       'Allow incoming connections again. Remote users must sign in again.'],
     status:'Inbound access restricted'
   },
   outbound: {
+    name:'Outbound access', states:['Allowed','Blocked'],
     labels:['Restrict outbound access','Restore outbound access'],
     descriptions:['Stop site-initiated internet requests, cloud sync, updates and off-site backups. Replies to incoming requests are still allowed.',
       'Allow site-initiated internet requests and resume upstream services.'],
     status:'Outbound access restricted'
   },
   isolate: {
+    name:'Site isolation', states:['Not isolated','Isolated · NetWatch connected'],
     labels:['Isolate site','Lift isolation'],
     descriptions:['End remote sessions and block inbound, outbound and site-to-site traffic. Central NetWatch keeps its management and monitoring connection. You can lift isolation remotely.',
       'Return to the previous inbound and outbound settings. Users whose sessions ended must sign in again.'],
@@ -3184,11 +3217,21 @@ function renderSiteModes() {
   for (const [key,mode] of Object.entries(siteModes)) {
     const button = document.getElementById(key);
     const covered = site.isolate && (key === 'inbound' || key === 'outbound');
-    button.disabled = covered;
-    button.textContent = covered ? (key === 'inbound' ? 'Inbound' : 'Outbound') + ' blocked by isolation' : mode.labels[Number(site[key])];
+    const paused = site.maintenance && key === 'signIns';
+    button.disabled = covered || paused;
+    button.dataset.mode = key;
+    button.toggleAttribute('data-restricted', button.disabled || site[key]);
+    const action = document.createElement('span'), status = document.createElement('small');
+    action.textContent = mode.name;
+    button.title = button.disabled ? '' : mode.labels[Number(site[key])];
+    status.textContent = covered ? 'Blocked by isolation' : paused ? 'Disabled by maintenance' : mode.states[Number(site[key])];
+    button.replaceChildren(action, status);
     if (site[key]) active.push(mode.status);
   }
   document.getElementById('siteStatus').textContent = active.join(' · ');
+  siteButton.toggleAttribute('data-restricted', active.length > 0);
+  siteButton.title = ['Site actions', ...active].join(' · ');
+  siteButton.setAttribute('aria-label', siteButton.title);
 }
 let siteAction;
 const offlineSlide = document.getElementById('offlineSlide');
@@ -3220,7 +3263,7 @@ function resetSiteReview() {
   siteHint.hidden = siteSlide.hidden = offlineSlide.hidden = siteWarning.hidden = true;
   siteCancel.textContent = 'Close';
   renderSiteMatrix();
-  siteReview.scrollTop = 0;
+  siteDetails.scrollTop = siteReview.scrollTop = 0;
 }
 siteButton.onclick = () => {
   resetSiteReview();
@@ -3242,7 +3285,7 @@ siteMenu.addEventListener('click', e => {
   const {targets, summary} = siteTargets();
   const mode = siteModes[siteAction];
   const shutdown = shutdownActions[siteAction];
-  siteTitle.textContent = button.textContent + '?';
+  siteTitle.textContent = (mode ? mode.labels[Number(site[siteAction])] : button.textContent) + '?';
   renderSiteMatrix(siteAction);
   siteScope.textContent = siteAction === 'logoutAll' ? 'This will end ' + summary + '.' : 'Site-wide · ' + summary;
   siteExplanation.textContent = mode ? mode.descriptions[Number(site[siteAction])] : shutdown?.explanation ?? 'All devices will require a new login, including those outside your filters. Previous requests and alerts stay in the history.';
@@ -3258,14 +3301,14 @@ siteMenu.addEventListener('click', e => {
   offlineSlide.inert = true;
   offlineSlide.disabled = true;
   siteHint.textContent = shutdown
-    ? 'Slide each control in order or hold Space or Enter for 2 seconds on each.'
+    ? 'Slide in order or hold Space or Enter for 2 seconds on each.'
     : 'Slide right to confirm or hold Space or Enter for 2 seconds.';
   const label = shutdown ? '1 · I understand' : mode ? 'Slide to confirm' : 'Slide to log out';
   siteSlide.querySelector('span').textContent = label;
   siteSlide.setAttribute('aria-label', label + ' or hold Space or Enter for 2 seconds');
   siteExplanation.hidden = siteHint.hidden = siteSlide.hidden = false;
   siteCancel.textContent = 'Cancel';
-  siteReview.scrollTop = 0;
+  siteDetails.scrollTop = siteReview.scrollTop = 0;
   if (matchMedia('(max-width:720px)').matches) siteTitle.focus({preventScroll:true});
   if (!targets.size && siteAction === 'logoutAll') showSiteResult('No active sessions', 'Everyone is already signed out.');
 });
@@ -3278,11 +3321,11 @@ function confirmSiteAction(slider) {
     siteSlide.querySelector('span').textContent = '1 · Acknowledged';
     offlineSlide.inert = false;
     offlineSlide.disabled = false;
-    siteHint.textContent = 'Step 1 complete. Slide the second control or hold Space or Enter for 2 seconds.';
-    offlineSlide.scrollIntoView({block:'nearest'});
+    siteHint.textContent = 'Slide the second control or hold Space or Enter for 2 seconds.';
+    if (siteReview.scrollHeight > siteReview.clientHeight) offlineSlide.scrollIntoView({block:'nearest'});
     return;
   }
-  const label = document.getElementById(siteAction).textContent;
+  const label = siteModes[siteAction]?.labels[Number(site[siteAction])] ?? document.getElementById(siteAction).textContent;
   if (shutdown) {
     if (slider !== offlineSlide || !siteSlide.disabled) return;
     site.offline = true;
